@@ -3,7 +3,9 @@ import Home from "./pages/Home"
 import Dashboard from "./pages/Dashboard"
 import Analyze from "./pages/Analyze"
 import PageTransition from "./components/PageTransition"
-import Form from "./auth/Form"
+import Login from "./auth/Login"
+import Signup from "./auth/Signup"
+import Moniter from "./pages/Moniter"
 
 const App = () => {
   return (
@@ -11,21 +13,14 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Home />}>
 
-          <Route index element={
-            <PageTransition>
-              <Dashboard />
-            </PageTransition>
-          } />
-
-          <Route path="analyze" element={
-            <PageTransition>
-              <Analyze />
-            </PageTransition>
-          } />
+          <Route index element={<PageTransition> <Dashboard /> </PageTransition> } />
+          <Route path="analyze" element={<PageTransition> <Analyze /> </PageTransition> } />
+          <Route path="moniter" element={<PageTransition> <Moniter /> </PageTransition>} />
 
         </Route>
 
-        <Route path="/login" element={<Form />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
       </Routes>
     </BrowserRouter>
   )

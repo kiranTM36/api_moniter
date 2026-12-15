@@ -1,25 +1,36 @@
+import { useAuth0 } from '@auth0/auth0-react'
 
-const Form = () => {
+interface props{
+    name : string
+}
+
+const Form:React.FC<props> = ({name}) => {
+    const { user , isLoading , isAuthenticated , loginWithRedirect } = useAuth0()
+
+    const handleGoogleLogin = ( ) => {
+        loginWithRedirect()
+    }
+
+    if(isAuthenticated){
+        console.log({user , isLoading});
+    }
     return (
         <div className="min-h-screen bg-gray-50">
 
             <div className="flex min-h-[80vh] flex-col justify-center py-12 sm:px-6 lg:px-8">
 
-                {/* Heading */}
                 <div className="text-center sm:mx-auto sm:w-full sm:max-w-md">
                     <h1 className="text-3xl font-extrabold text-gray-900">
-                        Sign in
+                        {name}
                     </h1>
                 </div>
 
-                {/* Form Container */}
                 <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
 
                     <div className="bg-white px-4 pb-4 pt-8 sm:rounded-lg sm:px-10 sm:pb-6 sm:shadow">
 
                         <form className="space-y-6">
 
-                            {/* Email */}
                             <div>
                                 <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                                     Email address / Username
@@ -37,7 +48,6 @@ const Form = () => {
                                 </div>
                             </div>
 
-                            {/* Password */}
                             <div>
                                 <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                                     Password
@@ -56,7 +66,6 @@ const Form = () => {
                                 </div>
                             </div>
 
-                            {/* Remember Password */}
                             <div className="flex items-center justify-between">
 
                                 <div className="flex items-center">
@@ -80,7 +89,6 @@ const Form = () => {
 
                             </div>
 
-                            {/* Login Button */}
                             <div>
                                 <button
                                     type="button"
@@ -93,13 +101,8 @@ const Form = () => {
 
                         </form>
 
-                        {/* Social Login */}
-                        <div className="mt-6">
+                        <div className="mt-6" onClick={handleGoogleLogin}>
 
-                            {/* Google and Github */}
-
-
-                            {/* Google */}
                             <button
                                 type="button"
                                 className="inline-flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium shadow-sm"
@@ -122,7 +125,6 @@ const Form = () => {
 
                         </div>
 
-                        {/* Register */}
                         <div className="m-auto mt-6 w-fit text-sm text-gray-600 md:mt-8">
                             Don't have an account?
 
