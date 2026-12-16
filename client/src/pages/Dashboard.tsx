@@ -1,9 +1,9 @@
 import { useAuth0 } from "@auth0/auth0-react";
 
 const Dashboard = () => {
-    const {user , isAuthenticated} = useAuth0()
+    const { user, isAuthenticated } = useAuth0()
     console.log(user, isAuthenticated);
-    
+
     return (
         <div className="flex flex-col gap-10">
             <div className="flex justify-between flex-wrap items-center gap-2">
@@ -116,19 +116,48 @@ const Dashboard = () => {
                 <div className="h-full w-1/3 bg-white border border-[#E2E4EC] shadow rounded-2xl"></div>
             </div>
 
-            <div className="w-full h-[90vh] rounded-2xl bg-white border-[#E2E4EC] shadow">
+            <div className="w-full rounded-2xl bg-white border-[#E2E4EC] shadow">
                 <div className="h-[10vh] w-full"></div>
 
                 <table className="w-full">
                     <thead className="h-[5vh] bg-[#F3F4F8] w-full">
                         <tr className="w-full justify-center">
-                            <td className="p-2 text-gray-600 text-sm font-medium text-center">TimeStamp</td>
-                            <td className="p-2 text-gray-600 text-sm font-medium text-center">API</td>
-                            <td className="p-2 text-gray-600 text-sm font-medium text-center">HTTP Status</td>
-                            <td className="p-2 text-gray-600 text-sm font-medium text-center">Status</td>
-                            <td className="p-2 text-gray-600 text-sm font-medium text-center">Response Time</td>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">TimeStamp</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">API</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Method</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Current Status</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Status</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Response Time</th>
                         </tr>
                     </thead>
+
+                    <tbody>
+                        {
+                            Array.from({ length: 5 }).map((map, index) => (
+                                <tr key={index} className='h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center w-full hover:bg-gray-50'>
+                                    <td>Dec 12 2012</td>
+                                    <td>Error: 'jsonData' is of type 'unknown'.</td>
+                                    <td className="h-[7vh] text-center align-middle">
+                                        <div className="flex justify-center items-center">
+                                            <span className="text-gray-800 bg-gray-100 rounded-2xl text-[10px] px-2 py-1">
+                                                POST
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td className="h-[7vh] text-center align-middle">
+                                        <div className="flex justify-center items-center">
+                                            <span className="text-green-800 bg-green-100 rounded-2xl text-[10px] px-2 py-1">
+                                                200 OK
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>1.2sec</td>
+                                    <td>1.2sec</td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
                 </table>
             </div>
 

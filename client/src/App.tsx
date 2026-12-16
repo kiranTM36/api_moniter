@@ -6,16 +6,23 @@ import PageTransition from "./components/PageTransition"
 import Login from "./auth/Login"
 import Signup from "./auth/Signup"
 import Moniter from "./pages/Moniter"
+import Error from "./pages/Error"
+import History from './pages/History'
+import Landing from "./pages/Landing"
 
 const App = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />}>
+        <Route path="/" element={<PageTransition><Landing></Landing></PageTransition>} />
 
-          <Route index element={<PageTransition> <Dashboard /> </PageTransition> } />
+        <Route path="/api-moniter" element={<PageTransition><Home /></PageTransition>}>
+
+          <Route path="dashboard" element={<PageTransition> <Dashboard /> </PageTransition> } />
           <Route path="analyze" element={<PageTransition> <Analyze /> </PageTransition> } />
           <Route path="moniter" element={<PageTransition> <Moniter /> </PageTransition>} />
+          <Route path="error" element={<PageTransition> <Error /> </PageTransition>} />
+          <Route path="history" element={<PageTransition> <History /> </PageTransition>} />
 
         </Route>
 

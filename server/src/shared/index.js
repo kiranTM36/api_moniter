@@ -13,11 +13,11 @@ const config = {
         port: parseInt(process.env.PG_PORT || '5432', 10),
         database: process.env.PG_DATABASE || 'api_monitoring',
         user: process.env.PG_USER || 'postgres',
-        password: process.env.PG_PASSWORD || 'change_me_for_local_development',
+        password: process.env.PG_PASSWORD || 'kiran',
     },
 
     rabbitmq: {
-        url: process.env.RABBITMQ_URL || 'amqp://admin:change_me_for_local_development@localhost:5672',
+        url: process.env.RABBITMQ_URL || 'amqp://admin:kiran@localhost:5672',
         queue: process.env.RABBITMQ_QUEUE || 'api_hits',
         publisherConfirms: true,
         retryAttempts: parseInt(process.env.RABBITMQ_RETRY_ATTEMPTS || '3', 10),

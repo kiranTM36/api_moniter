@@ -7,9 +7,9 @@ services:
     container_name: api-monitor-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: api_monitoring
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: change_me_for_local_development
+      POSTGRES_DB: ${PG_DATABASE:-api_monitoring}
+      POSTGRES_USER: ${PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-change_me_for_local_development}
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
     ports:
       - "5432:5432"

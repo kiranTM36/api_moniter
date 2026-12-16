@@ -1,5 +1,5 @@
 
-import { LayoutGrid, ChartNoAxesCombined, Activity } from "lucide-react"
+import { LayoutGrid, ChartNoAxesCombined, Activity, BellRing, RotateCcwClock } from "lucide-react"
 import { NavLink } from "react-router-dom"
 
 const SideNav = () => {
@@ -10,7 +10,7 @@ const SideNav = () => {
             <div className="flex flex-col gap-2">
 
                 <NavLink
-                    to="/"
+                    to="dashboard"
                     end
                     className={({ isActive }) =>
                         `SidenavButton ${isActive ? "active" : "inActive"}`
@@ -21,7 +21,7 @@ const SideNav = () => {
                 </NavLink>
 
                 <NavLink
-                    to="/Analyze"
+                    to="analyze"
                     className={({ isActive }) =>
                         `SidenavButton ${isActive ? "active" : "inActive"}`
                     }
@@ -31,13 +31,34 @@ const SideNav = () => {
                 </NavLink>
 
                 <NavLink
-                    to="/moniter"
+                    to="moniter"
                     className={({ isActive }) =>
                         `SidenavButton ${isActive ? "active" : "inActive"}`
                     }
                 >
                     <Activity size={20} />
                     Moniter
+                </NavLink>
+
+                <NavLink
+                    to="history"
+                    className={({ isActive }) =>
+                        `SidenavButton ${isActive ? "active" : "inActive"}`
+                    }
+                >
+                    <RotateCcwClock size={20} />
+                    
+                    Monitered History
+                </NavLink>
+
+                <NavLink
+                    to="error"
+                    className={({ isActive }) =>
+                        `SidenavButton ${isActive ? "active" : "inActive"}`
+                    }
+                >
+                    <BellRing size={20} />
+                    Error
                 </NavLink>
 
             </div>

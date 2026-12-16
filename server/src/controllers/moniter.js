@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 const createMoniter = async (req ,res) => {
     try {
         const {name , url , method} = req.body
@@ -18,8 +20,9 @@ const createMoniter = async (req ,res) => {
         let errorMessage = "";
 
         try {
-            response = await fetch(url , {
-                apiMethod
+            response = await axios({
+                method : apiMethod,
+                url : url
             })
 
             isSuccess = response.ok;
@@ -42,7 +45,8 @@ const createMoniter = async (req ,res) => {
                 isSuccess,
                 responseTime: `${responseTime/1000} sec`,
                 checkedAt: new Date().toISOString(),
-                error: errorMessage
+                error: errorMessage,
+                response: response.data
             }
         })
     } catch (error) {

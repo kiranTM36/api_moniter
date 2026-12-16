@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit'
 import userSlice from './user'
+import moniterSlice from './apiMoniter'
 
 export const store = configureStore({
     reducer : {
-        user : userSlice
+        user : userSlice,
+        moniter : moniterSlice
     }
 })
 

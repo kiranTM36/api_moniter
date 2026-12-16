@@ -3,12 +3,14 @@ import config from './shared/index.js';
 import logger from './shared/logger.js';
 import postgresConnection from './shared/postgresdb.js';
 import rabbitmqConnection from './shared/rabbitmq.js';
+import cors from 'cors'
 
 import userRoute from './routers/user.route.js';
 import moniterRoute from './routers/moniter.route.js';
 
 const app = express();
 
+app.use(cors())
 app.use(express.json())
 
 app.get('/', (_req, res) => {
