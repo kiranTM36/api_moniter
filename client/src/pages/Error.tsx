@@ -31,7 +31,7 @@ const Error = () => {
                         <input type="text" className='px-4 text-gray-700 bg-[#FFFFFF]  outline-none border border-[#E2E4EC] rounded-sm w-7/10 h-full' />
 
                         <select name="" id="" className='rounded-sm reddit  h-full w-3/10 bg-white border border-[#E2E4EC]'>
-                            <option value="">POST</option>
+                            <option value="">METHOD</option>
                             <option value="">POST</option>
                             <option value="">POST</option>
                         </select>

@@ -1,4 +1,6 @@
-import z, { success } from 'zod';
+import z, {
+    success
+} from 'zod';
 import bcrypt from 'bcrypt';
 import postgresConnection from '../shared/postgresdb.js';
 import jwt from 'jsonwebtoken'
@@ -24,7 +26,11 @@ const registerUser = async (req, res) => {
             });
         }
 
-        const { username, email, password } = result.data;
+        const {
+            username,
+            email,
+            password
+        } = result.data;
 
         const salt = await bcrypt.genSalt(10);
 
@@ -88,7 +94,10 @@ const login = async (req, res) => {
             });
         }
 
-        const { email, password } = result.data;
+        const {
+            email,
+            password
+        } = result.data;
 
         // Find user by email
         const sql = "SELECT * FROM users WHERE email = $1";
@@ -116,17 +125,22 @@ const login = async (req, res) => {
         }
 
         // Generate JWT
-        const token = jwt.sign(
-            {
+        const token = jwt.sign({
                 id: user.id,
                 email: user.email,
                 role: user.role
             },
-            "api_moniter",
-            {
+            "api_moniter", {
                 expiresIn: '30d'
             }
         );
+
+        res.cookie("API_Monitor", token, {
+            maxAge: 1000 * 60 * 60 * 24,
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict"
+        });
 
         return res.status(200).json({
             success: true,
@@ -151,4 +165,7 @@ const login = async (req, res) => {
     }
 };
 
-export { registerUser , login };
+export {
+    registerUser,
+    login
+};

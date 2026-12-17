@@ -1,19 +1,27 @@
-import React from 'react'
-
 const History = () => {
+
+    const methods = ['GET' , 'POST' , 'PUT' , 'PATCH' , 'DELETE'];
+
     return (
         <div>
 
             <div className="w-full pt-4 rounded-2xl bg-white border-[#E2E4EC] shadow">
 
-                <div className="h-[10vh] mt-2 px-4 w-full">
+                <div className="mt-2 px-4 w-full flex justify-between mb-3 items-center">
+                    <div>
+                        <h1 className='text-2xl text-gray-800 font-semibold mb-1'>API's Endpoints</h1>
+                        <p className='text-gray-500 text-sm'>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Nam dolor sunt nihil repellendus quam odit.</p>
+                    </div>
                     <div className='h-[5vh] mb-3 w-1/3 flex gap-3 justify-start items-center reddit text-sm'>
-                        <input type="text" className='px-4 text-gray-700 bg-[#FFFFFF]  outline-none border border-[#E2E4EC] rounded-sm w-7/10 h-full' />
+                        <input type="text" placeholder="Search URL ......" className='px-4 text-gray-700 bg-[#FFFFFF]  outline-none border border-[#E2E4EC] rounded-sm w-7/10 h-full' />
 
                         <select name="" id="" className='rounded-sm reddit  h-full w-3/10 bg-white border border-[#E2E4EC]'>
-                            <option value="">POST</option>
-                            <option value="">POST</option>
-                            <option value="">POST</option>
+                            <option value="">METHOD</option>
+                            {
+                                methods.map((method , index) => (
+                                    <option key={index} value={method} >{method}</option>
+                                ) )
+                            }
                         </select>
                     </div>
 

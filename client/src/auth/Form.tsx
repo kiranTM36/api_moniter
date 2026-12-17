@@ -1,11 +1,25 @@
 import { useAuth0 } from '@auth0/auth0-react'
+import { useState } from 'react'
+
+export interface data {
+    name : string,
+    email : string,
+    password : string
+}
 
 interface props{
     name : string
+    onEvent : (data : data) => void
 }
 
-const Form:React.FC<props> = ({name}) => {
+const Form:React.FC<props> = ({name , onEvent}) => {
     const { user , isLoading , isAuthenticated , loginWithRedirect } = useAuth0()
+
+    const [data , setData] = useState<data>({
+        name : '',
+        email : '',
+        password : ''
+    })
 
     const handleGoogleLogin = ( ) => {
         loginWithRedirect()
@@ -13,6 +27,19 @@ const Form:React.FC<props> = ({name}) => {
 
     if(isAuthenticated){
         console.log({user , isLoading});
+    }
+
+    const handleChange = (e:React.ChangeEvent<HTMLInputElement>) => {
+        const {name , value} = e.target
+        setData((data) => ({
+            ...data , 
+            [name] : value
+        }))
+    }
+
+    const handleSubmit = (e:React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        onEvent(data)
     }
     return (
         <div className="min-h-screen bg-gray-50">
@@ -29,15 +56,17 @@ const Form:React.FC<props> = ({name}) => {
 
                     <div className="bg-white px-4 pb-4 pt-8 sm:rounded-lg sm:px-10 sm:pb-6 sm:shadow">
 
-                        <form className="space-y-6">
+                        <form className="space-y-6" onSubmit={handleSubmit}>
 
                             <div>
                                 <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                                    Email address / Username
+                                    Email address
                                 </label>
 
                                 <div className="mt-1">
                                     <input
+                                        onChange={handleChange}
+                                        value={data.email}
                                         id="email"
                                         name="email"
                                         type="text"
@@ -55,6 +84,8 @@ const Form:React.FC<props> = ({name}) => {
 
                                 <div className="mt-1">
                                     <input
+                                        onChange={handleChange}
+                                        value={data.password}
                                         id="password"
                                         name="password"
                                         type="password"
@@ -91,11 +122,11 @@ const Form:React.FC<props> = ({name}) => {
 
                             <div>
                                 <button
-                                    type="button"
+                                    type="submit"
                                     className="group relative flex w-full justify-center rounded-md border border-transparent bg-[#191B23] px-4 py-2 text-sm font-medium text-white"
                                 >
 
-                                    login In
+                                    {name}
                                 </button>
                             </div>
 
@@ -104,7 +135,7 @@ const Form:React.FC<props> = ({name}) => {
                         <div className="mt-6" onClick={handleGoogleLogin}>
 
                             <button
-                                type="button"
+                                type="submit"
                                 className="inline-flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium shadow-sm"
                             >
 
