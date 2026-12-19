@@ -3,7 +3,7 @@ import postgresConnection from '../shared/postgresdb.js';
 
 const authorize = async (req, res, next) => {
     try {
-        const token = req.cookies?.token;
+        const token = req.cookies?.API_Monitor;
 
         if (!token) {
             return res.status(401).json({
@@ -12,7 +12,7 @@ const authorize = async (req, res, next) => {
             });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, 'api_moniter');
 
         const sql = "SELECT * FROM users WHERE email = $1";
 
@@ -28,7 +28,10 @@ const authorize = async (req, res, next) => {
         }
 
         // Store actual user data in request
+        console.log(result.rows[0]);
         req.user = result.rows[0];
+
+        
 
         next();
 

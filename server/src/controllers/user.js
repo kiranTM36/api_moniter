@@ -138,7 +138,6 @@ const login = async (req, res) => {
         res.cookie("API_Monitor", token, {
             maxAge: 1000 * 60 * 60 * 24,
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
             sameSite: "strict"
         });
 
@@ -165,7 +164,22 @@ const login = async (req, res) => {
     }
 };
 
+const logOut = (req, res) => {
+    res.clearCookie('API_Monitor', {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        path: '/'
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: 'Logged out successfully'
+    });
+};
+
 export {
     registerUser,
-    login
+    login,
+    logOut
 };

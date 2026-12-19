@@ -50,7 +50,9 @@ export function sendApi(data: apiData) {
         try {
             const response = await axios.post(
                 'http://localhost:9000/api/moniter/',
-                data
+                data,{
+                    withCredentials : true
+                }
             )
 
             if (response.status === 201) {

@@ -69,7 +69,7 @@ const Moniter = () => {
                         value={data.url}
                         name="url"
                         type="text"
-                        className="reddit shadow border rounded-md border-[#E2E4EC] outline-none bg-[#F3F4F8] w-[77%] px-4 text-sm text-gray-800 focus:ring-1 focus:ring-blue-100 focus:border-blue-200"
+                        className="reddit shadow border rounded-md border-[#E2E4EC] outline-none bg-[#F3F4F8] w-[75%] px-4 text-sm text-gray-800 focus:ring-1 focus:ring-blue-100 focus:border-blue-200"
                     />
 
                     <button className="bg-black text-sm text-white focus:ring-blue-200 flex gap-1 px-4 rounded-md justify-center items-center">

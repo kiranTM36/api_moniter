@@ -19,17 +19,6 @@ app.use(cors({
 app.use(express.json())
 app.use(cookieParse())
 
-app.get('/', (_req, res) => {
-    res.send('API server is running');
-});
-
-app.get('/health' , (req , res) => {
-    res.json({
-        success : true,
-        message : "server is healthy"
-    })
-})
-
 app.use('/api' , moniterRoute )
 app.use('/api/user' , userRoute )
 
