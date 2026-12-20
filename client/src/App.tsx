@@ -9,6 +9,8 @@ import Moniter from "./pages/Moniter"
 import Error from "./pages/Error"
 import History from './pages/History'
 import Landing from "./pages/Landing"
+import Collection from "./pages/Collection"
+import SIngleCollection from "./pages/SIngleCollection"
 
 const App = () => {
   return (
@@ -21,7 +23,9 @@ const App = () => {
           <Route path="dashboard" element={<PageTransition> <Dashboard /> </PageTransition> } />
           <Route path="analyze" element={<PageTransition> <Analyze /> </PageTransition> } />
           <Route path="moniter" element={<PageTransition> <Moniter /> </PageTransition>} />
+          <Route path="collection" element={<PageTransition> <Collection /> </PageTransition>} />
           <Route path="error" element={<PageTransition> <Error /> </PageTransition>} />
+          <Route path="collection/:name" element={<PageTransition><SIngleCollection /></PageTransition>} />
           <Route path="history" element={<PageTransition> <History /> </PageTransition>} />
 
         </Route>

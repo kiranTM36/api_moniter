@@ -1,11 +1,20 @@
 
-import { LayoutGrid, ChartNoAxesCombined, Activity, BellRing, RotateCcwClock } from "lucide-react"
+import { LayoutGrid, ChartNoAxesCombined, Activity, BellRing, RotateCcwClock, Boxes } from "lucide-react"
 import { NavLink } from "react-router-dom"
+import img from "../assets/api_monitor_logo_png.png"
 
 const SideNav = () => {
     return (
         <div>
-            <div className="h-[10vh]"></div>
+            <div className="h-[10vh] flex justify-start items-center">
+                <img src={img}
+                className="h-[7vh] w-[7vh] " />
+
+                <div className="pl-3">
+                    <h1 className="text-sm font-medium">API Monitor</h1>
+                    <p className="text-[10px] text-gray-600">Cloud API Testing and managing</p>
+                </div>
+            </div>
 
             <div className="flex flex-col gap-2">
 
@@ -41,6 +50,17 @@ const SideNav = () => {
                 </NavLink>
 
                 <NavLink
+                    to="collection"
+                    className={({ isActive }) =>
+                        `SidenavButton ${isActive ? "active" : "inActive"}`
+                    }
+                >
+                    <Boxes size={20} />
+
+                    API's Collection
+                </NavLink>
+
+                <NavLink
                     to="history"
                     className={({ isActive }) =>
                         `SidenavButton ${isActive ? "active" : "inActive"}`
@@ -48,7 +68,7 @@ const SideNav = () => {
                 >
                     <RotateCcwClock size={20} />
                     
-                    Monitered History
+                    Monitered API's
                 </NavLink>
 
                 <NavLink
@@ -58,6 +78,7 @@ const SideNav = () => {
                     }
                 >
                     <BellRing size={20} />
+
                     Error
                 </NavLink>
 

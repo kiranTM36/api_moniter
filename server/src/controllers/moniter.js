@@ -1,10 +1,8 @@
-
 import axios from 'axios';
 import postgresConnection from '../shared/postgresdb.js';
 
 const createMoniter = async (req, res) => {
     try {
-        console.log('Authenticated user:', req.user);
         const { name, url, method } = req.body;
 
         if (!name || !url || !method) {
@@ -57,6 +55,23 @@ const createMoniter = async (req, res) => {
         const result = await postgresConnection
             .getPool()
             .query(sql, [req.user.id, name, url, apiMethod]);
+        
+        const sql2 = `
+    INSERT INTO monitoring_results
+    (api_id, status_code, response_time , is_success, error_message)
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING *
+`;
+
+        const result2 = await postgresConnection
+    .getPool()
+    .query(sql2, [
+        result.rows[0].id,
+        response?.status || null,
+        responseTime,
+        isSuccess,
+        errorMessage
+    ]);
 
         return res.status(201).json({
             success: true,
@@ -82,4 +97,45 @@ const createMoniter = async (req, res) => {
     }
 };
 
-export { createMoniter };
+const getMoniteredAPI = async(req , res) => {
+    try {
+        const sql = "SELECT * FROM monitored_apis m INNER JOIN monitoring_results r ON m.id = r.api_id WHERE m.user_id = $1;";
+
+        const response = await postgresConnection.getPool().query(sql , [req.user.id])
+
+        if(response.rows.length === 0){
+            return res.status(404).json({
+                message : "Monitored API NOT FOUND",
+                success : false,
+                data : null
+            })
+        }
+
+        res.status(200).json({
+            message : "Monitored API",
+            success : true,
+            data : response.rows
+        })
+    } catch (error) {
+        
+    }
+}
+
+const getAPIByName = async(req , res) =>{
+    try {
+        const {name} = req.params
+        const sql  = "SELECT * FROM monitored_apis WHERE name = $1"
+
+        const result = await postgresConnection.getPool().query(sql , [name])
+
+        res.status(200).json({
+            message : "LOg",
+            data : result.rows
+        })
+        
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+export { createMoniter , getMoniteredAPI , getAPIByName };

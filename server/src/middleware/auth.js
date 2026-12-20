@@ -26,12 +26,7 @@ const authorize = async (req, res, next) => {
                 message: "User not found"
             });
         }
-
-        // Store actual user data in request
-        console.log(result.rows[0]);
         req.user = result.rows[0];
-
-        
 
         next();
 

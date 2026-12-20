@@ -45,10 +45,49 @@ export function login(data: data) {
             })
             if (response.status === 200) {
                 localStorage.setItem("API_Monitor", JSON.stringify(response.data.user))
+                localStorage.setItem("API_token", response.data.token)
+                dispatch(setUser(response.data.user))
                 dispatch(setToken(response.data.token))
 
-                console.log(response.data);
+                return true
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
+}
 
+export function signUp(data : data){
+    return async function signUpThunk() {
+        try {
+            const response = await axios.post(`${config}/user/register` , data)
+             if(response.status === 201){
+                return true
+             }
+        } catch (error) {
+            console.log(error);   
+        }
+    }
+}
+
+interface googledata {
+    email : string,
+    name : string,
+    email_verified : boolean,
+    sub : string
+}
+
+export function googleLogin(data : googledata){
+    return async function googleLoginThunk( dispatch : AppDispatch){
+        try {
+            const response = await axios.post(`${config}/user/login/google`, data, {
+                withCredentials: true
+            })
+            if (response.status === 200) {
+                localStorage.setItem("API_Monitor", JSON.stringify(response.data.user))
+                localStorage.setItem("API_token", response.data.token)
+                dispatch(setUser(response.data.user))
+                dispatch(setToken(response.data.token))
 
                 return true
             }
@@ -73,6 +112,7 @@ export function logOut() {
             dispatch(setToken(''));
 
             localStorage.removeItem('API_Monitor');
+            localStorage.removeItem('API_token');
 
         } catch (error) {
             console.log(error);

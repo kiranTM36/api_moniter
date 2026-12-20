@@ -15,6 +15,7 @@ const Navbar = () => {
   return (
     <div className="bg-white h-[10vh] w-full min-h-16 border-b border-[#E2E4EC] flex items-center justify-between px-7">
 
+      <div>API Monitor</div>
       {
         !user ? (
           <div className="flex gap-4">

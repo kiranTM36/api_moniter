@@ -164,6 +164,79 @@ const login = async (req, res) => {
     }
 };
 
+
+const googleLogin = async (req, res) => {
+    try {
+        const { email, sub, name, email_verified } = req.body;
+
+        if (!email_verified) {
+            return res.status(400).json({
+                message: "Google Email not Verified",
+                success: false
+            });
+        }
+
+        const sql1 = "SELECT * FROM users WHERE email = $1";
+
+        let result = await postgresConnection.getPool().query(sql1, [email]);
+
+        // If user does not exist, create one
+        if (result.rowCount === 0) {
+            const sql = `
+                INSERT INTO users (name, email, google_id)
+                VALUES ($1, $2, $3)
+                RETURNING *
+            `;
+
+            result = await postgresConnection.getPool().query(
+                sql,
+                [name, email, sub]
+            );
+        }
+
+        const user = result.rows[0];
+
+        const token = jwt.sign(
+            {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            },
+            "api_moniter",
+            {
+                expiresIn: "30d"
+            }
+        );
+
+        res.cookie("API_Monitor", token, {
+            maxAge: 1000 * 60 * 60 * 24 * 30,
+            httpOnly: true,
+            sameSite: "strict"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "User login successfully",
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+
 const logOut = (req, res) => {
     res.clearCookie('API_Monitor', {
         httpOnly: true,
@@ -181,5 +254,6 @@ const logOut = (req, res) => {
 export {
     registerUser,
     login,
+    googleLogin,
     logOut
 };

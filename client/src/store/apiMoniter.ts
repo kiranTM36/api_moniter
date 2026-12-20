@@ -1,11 +1,26 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import axios from 'axios'
 import type { AppDispatch } from './store'
+import { config } from '../shared/config'
 
 interface apiData {
     name: string,
     url: string,
     method: string
+}
+
+interface monitoredAPI{
+    error_message : string
+    is_success : boolean
+    status_code : number
+    url : string
+    id : number,
+    user_id :  number,
+    name : string,
+    method : string,
+    is_active : boolean,
+    created_at : Date,
+    response_time : number
 }
 
 interface ApiResponse {
@@ -25,11 +40,13 @@ interface ApiResponse {
 }
 
 interface moniterState {
-    jsonData: ApiResponse | null
+    jsonData: ApiResponse | null,
+    monitoredAPI : monitoredAPI[]
 }
 
 const initialState: moniterState = {
-    jsonData: null
+    jsonData: null,
+    monitoredAPI : []
 }
 
 const apiSlice = createSlice({
@@ -38,11 +55,14 @@ const apiSlice = createSlice({
     reducers: {
         setJson(state, action: PayloadAction<ApiResponse | null>) {
             state.jsonData = action.payload
+        },
+        setmonitoredAPI(state , action : PayloadAction<monitoredAPI[]>){
+            state.monitoredAPI = action.payload
         }
     }
 })
 
-export const { setJson } = apiSlice.actions
+export const { setJson , setmonitoredAPI } = apiSlice.actions
 export default apiSlice.reducer
 
 export function sendApi(data: apiData) {
@@ -62,6 +82,39 @@ export function sendApi(data: apiData) {
 
         } catch (error) {
             console.log(error)
+        }
+    }
+}
+
+export function getMonitoredAPI(){ //dispatch:AppDispatch
+    return async function getMoniteredAPIThunk(dispatch:AppDispatch) {
+        try {
+            const response = await axios.get(`${config}/moniter` , {
+                withCredentials : true
+            })
+
+            dispatch(setmonitoredAPI(response.data.data))
+            
+        } catch (error) {
+            console.log(error);
+            
+        }
+    }
+}
+
+export function getAPIByName(name: string){
+    return async function getAPIByName(dispatch:AppDispatch) {
+        try {
+            const response = await axios.get(`${config}/moniter/${name}` , {
+                withCredentials : true
+            })
+
+            if(response.status === 200){
+                dispatch(setmonitoredAPI(response.data.data))
+            }
+        } catch (error) {
+            console.log(error);
+            
         }
     }
 }

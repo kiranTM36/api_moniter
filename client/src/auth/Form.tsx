@@ -1,43 +1,72 @@
 import { useAuth0 } from '@auth0/auth0-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { type AppDispatch } from '../store/store'
+import { googleLogin } from '../store/user'
 
 export interface data {
-    name : string,
+    username: string,
+    email: string,
+    password: string
+}
+
+interface googledata {
     email : string,
-    password : string
+    name : string,
+    email_verified : boolean,
+    sub : string
 }
 
-interface props{
-    name : string
-    onEvent : (data : data) => void
+
+interface props {
+    name: string
+    onEvent: (data: data) => void
 }
 
-const Form:React.FC<props> = ({name , onEvent}) => {
-    const { user , isLoading , isAuthenticated , loginWithRedirect } = useAuth0()
 
-    const [data , setData] = useState<data>({
-        name : '',
-        email : '',
-        password : ''
+const Form: React.FC<props> = ({ name, onEvent }) => {
+    const dispatch = useDispatch<AppDispatch>()
+    const { user, isAuthenticated, loginWithRedirect } = useAuth0()
+
+    const [data, setData] = useState<data>({
+        username: '',
+        email: '',
+        password: ''
     })
 
-    const handleGoogleLogin = ( ) => {
-        loginWithRedirect()
+    const handleGoogleLogin = () => {
+        loginWithRedirect({
+            authorizationParams: {
+                connection: "google-oauth2",
+                scope: "openid profile email"
+            }
+        })
     }
 
-    if(isAuthenticated){
-        console.log({user , isLoading});
+   useEffect(() => {
+    if (isAuthenticated && user) {
+
+        const userData: googledata = {
+            email: user.email!,
+            sub: user.sub!,
+            name: user.name!,
+            email_verified: user.email_verified!
+        };
+
+        dispatch(googleLogin(userData));
     }
 
-    const handleChange = (e:React.ChangeEvent<HTMLInputElement>) => {
-        const {name , value} = e.target
+}, [isAuthenticated, user, dispatch]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target
         setData((data) => ({
-            ...data , 
-            [name] : value
+            ...data,
+            [name]: value
         }))
     }
 
-    const handleSubmit = (e:React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         onEvent(data)
     }
@@ -57,6 +86,29 @@ const Form:React.FC<props> = ({name , onEvent}) => {
                     <div className="bg-white px-4 pb-4 pt-8 sm:rounded-lg sm:px-10 sm:pb-6 sm:shadow">
 
                         <form className="space-y-6" onSubmit={handleSubmit}>
+
+                            {
+                                name === "Sign Up" && (
+                                    <div>
+                                        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                                            Username
+                                        </label>
+
+                                        <div className="mt-1">
+                                            <input
+                                                onChange={handleChange}
+                                                value={data.username}
+                                                id="username"
+                                                name="username"
+                                                type="text"
+                                                placeholder="Enter your Name"
+                                                required
+                                                className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:placeholder-gray-300 dark:focus:border-indigo-400 dark:focus:ring-indigo-400 sm:text-sm"
+                                            />
+                                        </div>
+                                    </div>
+                                )
+                            }
 
                             <div>
                                 <label htmlFor="email" className="block text-sm font-medium text-gray-700">

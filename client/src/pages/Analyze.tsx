@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom';
 import {
   Pie,
   PieChart,
@@ -39,13 +40,6 @@ const trafficData = [
   { time: '15:00', requests: 420 },
 ];
 
-// const recentResults = [
-//   { name: 'Auth API', method: 'GET', status: 'Success', latency: '120ms', time: '10:42 AM' },
-//   { name: 'Payment API', method: 'POST', status: 'Failed', latency: '520ms', time: '10:38 AM' },
-//   { name: 'Product API', method: 'GET', status: 'Success', latency: '85ms', time: '10:35 AM' },
-//   { name: 'Order API', method: 'GET', status: 'Success', latency: '175ms', time: '10:30 AM' },
-//   { name: 'User API', method: 'POST', status: 'Timeout', latency: '3000ms', time: '10:25 AM' },
-// ];
 
 const stats = [
   { title: 'Total Requests', value: '24,850', change: '+12.5%', color: 'text-blue-600' },
@@ -223,65 +217,66 @@ const Analyze = () => {
             </p>
           </div>
 
-          <button className="text-sm text-indigo-600 font-medium">
-            View all
-          </button>
+          <Link to='/api-moniter/history'>
+            <button className="text-sm cursor-pointer text-indigo-600 font-medium">
+              View all
+            </button></Link>
         </div>
 
-        
-<div className="overflow-x-auto reddit">
-  <table className="w-full border-collapse">
-    <thead className="h-[5vh] bg-[#F3F4F8]">
-      <tr>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">API Name</th>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">API & Endpoint</th>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">Method</th>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">Result</th>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">Latency</th>
-        <th className="p-2 text-gray-600 text-sm font-medium text-center">Time</th>
-      </tr>
-    </thead>
 
-    <tbody>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <tr
-          key={index}
-          className="h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center hover:bg-gray-50"
-        >
-          <td className="p-2 text-gray-800 font-medium">
-            User API
-          </td>
+        <div className="overflow-x-auto reddit">
+          <table className="w-full border-collapse">
+            <thead className="h-[5vh] bg-[#F3F4F8]">
+              <tr>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">API Name</th>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">API & Endpoint</th>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">Method</th>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">Result</th>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">Latency</th>
+                <th className="p-2 text-gray-600 text-sm font-medium text-center">Time</th>
+              </tr>
+            </thead>
 
-          <td className="p-2">
-            /api/users
-          </td>
+            <tbody>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <tr
+                  key={index}
+                  className="h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center hover:bg-gray-50"
+                >
+                  <td className="p-2 text-gray-800 font-medium">
+                    User API
+                  </td>
 
-          <td className="p-2">
-            <span className="bg-gray-100 text-gray-800 rounded-2xl text-[10px] px-2 py-1">
-              GET
-            </span>
-          </td>
+                  <td className="p-2">
+                    /api/users
+                  </td>
 
-          <td className="p-2">
-            <span className="bg-green-100 text-green-800 rounded-2xl text-[10px] px-2 py-1">
-              200 OK
-            </span>
-          </td>
+                  <td className="p-2">
+                    <span className="bg-gray-100 text-gray-800 rounded-2xl text-[10px] px-2 py-1">
+                      GET
+                    </span>
+                  </td>
 
-          <td className="p-2">
-            120ms
-          </td>
+                  <td className="p-2">
+                    <span className="bg-green-100 text-green-800 rounded-2xl text-[10px] px-2 py-1">
+                      200 OK
+                    </span>
+                  </td>
 
-          <td className="p-2">
-            <span className="text-indigo-600 hover:underline">
-              12:02:01
-            </span>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+                  <td className="p-2">
+                    120ms
+                  </td>
+
+                  <td className="p-2">
+                    <span className="text-indigo-600 hover:underline">
+                      12:02:01
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
       </div>
 

@@ -1,6 +1,21 @@
+import { useDispatch, useSelector } from "react-redux";
+import { type AppDispatch, type RootState } from "../store/store";
+import { useEffect } from "react";
+import { getMonitoredAPI } from "../store/apiMoniter";
+
 const History = () => {
 
-    const methods = ['GET' , 'POST' , 'PUT' , 'PATCH' , 'DELETE'];
+    const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+    const dispatch = useDispatch<AppDispatch>()
+
+    const { monitoredAPI } = useSelector((state: RootState) => state.moniter)
+
+    useEffect(() => {
+        dispatch(getMonitoredAPI())
+    }, [dispatch])
+
+    console.log(monitoredAPI);
+
 
     return (
         <div>
@@ -18,9 +33,9 @@ const History = () => {
                         <select name="" id="" className='rounded-sm reddit  h-full w-3/10 bg-white border border-[#E2E4EC]'>
                             <option value="">METHOD</option>
                             {
-                                methods.map((method , index) => (
+                                methods.map((method, index) => (
                                     <option key={index} value={method} >{method}</option>
-                                ) )
+                                ))
                             }
                         </select>
                     </div>
@@ -28,28 +43,52 @@ const History = () => {
                 </div>
 
                 <table className="w-full reddit">
-                    <thead className="h-[5vh] bg-[#F3F4F8] w-full">
-                        <tr className="w-full justify-center">
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Method</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">API & Endpoint</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Result</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Latency</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Inspect</th>
+                    <thead className="h-[5vh] bg-[#F3F4F8]">
+                        <tr>
+                            <th className="p-2 text-gray-600 text-sm font-medium">Name</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium">Method</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium">API & Endpoint</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium">Result</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium">Latency</th>
+                            <th className="p-2 text-gray-600 text-sm font-medium">Inspect</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {
-                            Array.from({ length: 5 }).map((map, index) => (
-                                <tr key={index} className='h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center w-full hover:bg-gray-50'>
-                                    <td className='flex justify-center items-center h-[7vh]'><div className='text-gray-800 bg-gray-100 w-fit rounded-2xl text-[10px] px-2 py-1'>POST</div></td>
-                                    <td>Error: 'jsonData' is of type 'unknown'.</td>
-                                    <td className='flex justify-center items-center h-[7vh]'><div className='text-green-800 bg-green-100 w-fit rounded-2xl text-[10px] px-2 py-1'>200 OK</div></td>
-                                    <td>1.2sec</td>
-                                    <td>Inspect</td>
+                        {monitoredAPI.length === 0 ? (
+                            <tr>
+                                <td colSpan={6} className="text-center p-4 text-gray-600">
+                                    No Data To show
+                                </td>
+                            </tr>
+                        ) : (
+                            monitoredAPI.map((API, index) => (
+                                <tr
+                                    key={index}
+                                    className="h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center hover:bg-gray-50"
+                                >
+                                    <td className="p-2 text-gray-900 font-semibold">{API.name}</td>
+
+                                    <td className="p-2">
+                                        <div className="text-gray-800 bg-gray-100 w-fit rounded-2xl text-[10px] px-2 py-1 mx-auto">
+                                            {API.method}
+                                        </div>
+                                    </td>
+
+                                    <td className="p-2">{API.url}</td>
+
+                                    <td className="p-2">
+                                        <div className="text-green-800 bg-green-100 w-fit rounded-2xl text-[10px] px-2 py-1 mx-auto">
+                                            200 OK
+                                        </div>
+                                    </td>
+
+                                    <td className="p-2">{API.response_time} ms</td>
+
+                                    <td className="p-2">Inspect</td>
                                 </tr>
                             ))
-                        }
+                        )}
                     </tbody>
                 </table>
             </div>

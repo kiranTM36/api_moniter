@@ -1,15 +1,24 @@
 import { Gauge, Send } from "lucide-react"
 import Editor from '@monaco-editor/react'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "../store/store";
-import { sendApi } from "../store/apiMoniter";
+import { getMonitoredAPI, sendApi } from "../store/apiMoniter";
 
 const Moniter = () => {
 
     const methods = ['GET' , 'POST' , 'PUT' , 'PATCH' , 'DELETE'];
 
     const dispatch = useDispatch<AppDispatch>()
+    const { monitoredAPI } = useSelector((state:RootState) => state.moniter)
+
+    useEffect(() => {
+        dispatch(getMonitoredAPI())
+    } , [dispatch])
+
+    console.log(monitoredAPI);
+    
+
     const { jsonData } = useSelector((state:RootState) => state.moniter)
 
     const [data, setData] = useState({
@@ -72,7 +81,7 @@ const Moniter = () => {
                         className="reddit shadow border rounded-md border-[#E2E4EC] outline-none bg-[#F3F4F8] w-[75%] px-4 text-sm text-gray-800 focus:ring-1 focus:ring-blue-100 focus:border-blue-200"
                     />
 
-                    <button className="bg-black text-sm text-white focus:ring-blue-200 flex gap-1 px-4 rounded-md justify-center items-center">
+                    <button className="bg-black text-sm text-white focus:ring-blue-200 flex gap-1 px-4 rounded-md cursor-pointer justify-center items-center">
                         <Send size={17} />
                         send Request
                     </button>
@@ -128,20 +137,26 @@ const Moniter = () => {
                     <textarea value={typeof jsonData === "string" ? jsonData : JSON.stringify(jsonData, null, 2) ?? ""} className="flex-1 w-full bg-[#F3F4F8] p-4 text-sm rounded-2xl border border-[#E2E4EC]" disabled />
                 </div>
 
-                <div className="bg-white h-full w-[30%] p-7 border border-[#E2E4EC] shadow rounded-2xl">
-                    <div className="mb-[3vh]">
+                <div className="bg-white h-[50vh] w-[30%] p-7 border border-[#E2E4EC] shadow rounded-2xl flex flex-col">
+                    <div className="mb-[3vh] shrink-0">
                         <h1 className="font-normal text-xl text-gray-700 reddit">Recent Requests</h1>
                         <p className="font-normal text-sm text-gray-700 reddit">Recently Called APIs</p>
                     </div>
 
-                    <div>
-                        <div className="border rounded-xl border-[#E2E4EC] w-full bg-[#F3F4F8] p-3">
+                    <div className="flex-1 overflow-y-auto min-h-0">
+                        {
+                           monitoredAPI.length === 0 ? <div className="text-gray-600">No Data to Show</div> : (
+                             monitoredAPI.slice(0,3).map((API , index) => (
+                                <div key={index} className="border rounded-xl border-[#E2E4EC] w-full mb-2 bg-[#F3F4F8] p-3">
                             <div className="flex justify-between mb-1 items-center">
-                                <div className="text-[12px] px-2 bg-white border border-[#E2E4EC]">POST</div>
-                                <div className="bg-green-100 text-green-700 w-fit text-[12px] reddit px-2 py-1 rounded-full flex justify-center gap-2 items-center"><div className="h-2 w-2 rounded-full bg-green-800" />200 OK</div>
+                                <div className="text-[12px] px-2 bg-white border border-[#E2E4EC]">{API.method}</div>
+                                <div className="bg-green-100 text-green-700 w-fit text-[12px] reddit px-2 py-1 rounded-full flex justify-center gap-2 items-center"><div className="h-2 w-2 rounded-full bg-green-800" />{API.status_code} OK</div>
                             </div>
-                            <h1 className="text-sm text-gray-700 truncate min-w-0">https://fakestoreapi.com/products/</h1>
+                            <h1 className="text-sm text-gray-700 truncate min-w-0">{API.url}</h1>
                         </div>
+                            ))
+                           )
+                        }
                     </div>
                 </div>
             </div>
