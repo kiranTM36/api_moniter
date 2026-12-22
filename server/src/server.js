@@ -2,7 +2,6 @@ import express from 'express';
 import config from './shared/index.js';
 import logger from './shared/logger.js';
 import postgresConnection from './shared/postgresdb.js';
-import rabbitmqConnection from './shared/rabbitmq.js';
 import cors from 'cors'
 import cookieParse from 'cookie-parser'
 
@@ -28,9 +27,6 @@ async function startServer() {
         await postgresConnection.testConn();
         logger.info('PostgreSQL is ready');
 
-        // Connect RabbitMQ
-        await rabbitmqConnection.connect();
-        logger.info('RabbitMQ is ready');
 
         // Start Express server
         app.listen(config.port, () => {

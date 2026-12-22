@@ -3,7 +3,7 @@ import postgresConnection from '../shared/postgresdb.js';
 
 const createMoniter = async (req, res) => {
     try {
-        const { name, url, method } = req.body;
+        const { name, url, method , data} = req.body;
 
         if (!name || !url || !method) {
             return res.status(400).json({
@@ -32,7 +32,8 @@ const createMoniter = async (req, res) => {
         try {
             response = await axios({
                 method: apiMethod,
-                url: url
+                url: url , 
+                data : data
             });
 
             isSuccess = response.status >= 200 && response.status < 300;
@@ -138,4 +139,69 @@ const getAPIByName = async(req , res) =>{
     }
 }
 
-export { createMoniter , getMoniteredAPI , getAPIByName };
+const getAPIBId = async(req , res) => {
+    try {
+
+        const userId = req.params.id
+        // const userId = req.user.id
+        
+        if(!userId){
+            return res.status(400).json({
+                message : "Please Login"
+            })
+        }
+        const sql = "SELECT * FROM monitored_apis WHERE user_id=$1"
+
+        const result = await postgresConnection.getPool().query(sql , [userId])
+
+        if(result.rowCount === 0){
+            return res.status(404).json({
+                message : "Not API Found",
+                success : false
+            })
+        }
+
+        res.status(200).json({
+            message : "List of API's",
+            success : true,
+            data : result
+        })
+        
+    } catch (error) {
+        console.log(error);
+        
+    }
+}
+
+const mergeTable = async(req , res) => {
+    try {
+
+        const userId = req.user.id
+        const apiname = req.params.name
+        //SELECT * FROM monitoring_results mr INNER JOIN monitored_apis ma ON ma.id = mr.api_id INNER JOIN users u ON ma.user_id = u.id WHERE u.id = $1
+        // const sql = "SELECT mr.*,ma.* FROM monitoring_results mr INNER JOIN monitored_apis ma ON ma.id = mr.api_id INNER JOIN users u ON ma.user_id = u.id WHERE u.id = $1 WHERE ma.name = $1";
+
+        // const result = await postgresConnection.getPool().query(sql, [userId])
+
+        const result = await postgresConnection.getPool().query(
+    `SELECT mr.*, ma.*
+     FROM monitoring_results mr
+     INNER JOIN monitored_apis ma
+        ON ma.id = mr.api_id
+     INNER JOIN users u
+        ON ma.user_id = u.id
+     WHERE u.id = $1
+     AND ma.name = $2`,
+    [userId, apiname]
+);
+        
+        res.status(200).json({
+            result : result.rows
+        })
+    } catch (error) {
+        console.log(error);
+        
+    }
+} 
+
+export { createMoniter , getMoniteredAPI , getAPIByName  , getAPIBId , mergeTable};

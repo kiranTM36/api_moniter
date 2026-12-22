@@ -1,168 +1,61 @@
-import { useAuth0 } from "@auth0/auth0-react";
+import { useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { Activity, CheckCircle2, Clock3, XCircle } from 'lucide-react'
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useDispatch, useSelector } from 'react-redux'
+import { type AppDispatch, type RootState } from '../store/store'
+import { getMonitoredAPI } from '../store/apiMoniter'
+
+const dateLabel = (value: Date | string | undefined) => {
+    if (!value) return '—'
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+}
 
 const Dashboard = () => {
-    const { user, isAuthenticated } = useAuth0()
-    console.log(user, isAuthenticated);
+    const dispatch = useDispatch<AppDispatch>()
+    const { monitoredAPI } = useSelector((state: RootState) => state.moniter)
 
-    return (
-        <div className="flex flex-col gap-10">
-            <div className="flex justify-between flex-wrap items-center gap-2">
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-normal text-gray-500 text-sm">Average Response Time</p>
-                            <div className="bg-purple-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-purple-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
+    useEffect(() => { dispatch(getMonitoredAPI()) }, [dispatch])
 
-                            </div>
-                        </div>
+    const stats = useMemo(() => {
+        const total = monitoredAPI.length
+        const passed = monitoredAPI.filter((api) => api.is_success).length
+        const average = total ? monitoredAPI.reduce((sum, api) => sum + Number(api.response_time || 0), 0) / total : 0
+        return [
+            { title: 'Total requests', value: total.toLocaleString(), note: 'Recorded checks', icon: Activity, tone: 'text-indigo-600 bg-indigo-50' },
+            { title: 'Success rate', value: `${total ? (passed / total * 100).toFixed(1) : '0.0'}%`, note: `${passed} successful checks`, icon: CheckCircle2, tone: 'text-green-600 bg-green-50' },
+            { title: 'Average latency', value: `${average.toFixed(0)} ms`, note: 'Across recorded checks', icon: Clock3, tone: 'text-blue-600 bg-blue-50' },
+            { title: 'Failed requests', value: (total - passed).toLocaleString(), note: 'Checks that need attention', icon: XCircle, tone: 'text-red-600 bg-red-50' },
+        ]
+    }, [monitoredAPI])
 
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
+    const statusData = useMemo(() => [
+        { name: 'Successful', value: monitoredAPI.filter((api) => api.is_success).length, color: '#16A34A' },
+        { name: 'Failed', value: monitoredAPI.filter((api) => !api.is_success).length, color: '#DC2626' },
+    ], [monitoredAPI])
 
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-normal text-gray-500 text-sm">Average Response Time</p>
-                            <div className="bg-purple-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-purple-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
+    const trendData = useMemo(() => {
+        const ordered = [...monitoredAPI].filter((api) => api.created_at && !Number.isNaN(new Date(api.created_at).getTime())).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()).slice(-12)
+        return ordered.map((api) => ({ time: dateLabel(api.created_at), latency: Number(api.response_time || 0), name: api.name }))
+    }, [monitoredAPI])
+    const recent = [...monitoredAPI].toReversed().slice(0, 6)
 
-                            </div>
-                        </div>
+    return <div className="space-y-6 pb-8">
+        <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-semibold text-gray-900">Dashboard overview</h1><p className="mt-1 text-sm text-gray-500">A live summary of your monitored API activity.</p></div><Link to="/api-moniter/moniter" className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700">Send a request</Link></header>
 
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.map(({ title, value, note, icon: Icon, tone }) => <article key={title} className="rounded-2xl border border-[#E2E4EC] bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-medium text-gray-500">{title}</p><span className={`rounded-xl p-2 ${tone}`}><Icon size={18} /></span></div><p className="mt-4 text-3xl font-semibold tracking-tight text-gray-900">{value}</p><p className="mt-1 text-xs text-gray-500">{note}</p></article>)}
+        </section>
 
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-normal text-gray-500 text-sm">Total API Checks</p>
-                            <div className="bg-blue-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-blue-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+            <article className="rounded-2xl border border-[#E2E4EC] bg-white p-5 shadow-sm"><div className="mb-5"><h2 className="font-semibold text-gray-900">Response time</h2><p className="mt-1 text-xs text-gray-500">Latency for the latest recorded checks</p></div>{trendData.length ? <div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trendData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}><defs><linearGradient id="latencyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6366F1" stopOpacity={0.22} /><stop offset="95%" stopColor="#6366F1" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="#EEF0F4" vertical={false} /><XAxis dataKey="time" tick={{ fontSize: 10, fill: '#9CA3AF' }} axisLine={false} tickLine={false} minTickGap={28} /><YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} unit=" ms" /><Tooltip formatter={(value) => [`${value} ms`, 'Latency']} labelFormatter={(_, payload) => payload?.[0]?.payload?.name || ''} /><Area type="monotone" dataKey="latency" stroke="#6366F1" strokeWidth={2} fill="url(#latencyFill)" /></AreaChart></ResponsiveContainer></div> : <div className="flex h-64 items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-500">Response time history will appear after your first check.</div>}</article>
 
-                            </div>
-                        </div>
+            <article className="rounded-2xl border border-[#E2E4EC] bg-white p-5 shadow-sm"><div><h2 className="font-semibold text-gray-900">Request health</h2><p className="mt-1 text-xs text-gray-500">Successful and failed checks</p></div>{monitoredAPI.length ? <><div className="relative h-52"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={83} paddingAngle={statusData.every((item) => item.value > 0) ? 4 : 0} stroke="none">{statusData.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-2xl font-semibold text-gray-900">{monitoredAPI.length}</span><span className="text-xs text-gray-500">checks</span></div></div><div className="space-y-3">{statusData.map((item) => <div key={item.name} className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 text-gray-600"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />{item.name}</span><span className="font-medium text-gray-900">{item.value}</span></div>)}</div></> : <div className="flex h-64 items-center justify-center text-sm text-gray-500">No checks recorded yet.</div>}</article>
+        </section>
 
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
-
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-medium text-gray-500 text-sm">Total API Checks</p>
-                            <div className="bg-blue-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-blue-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
-
-                            </div>
-                        </div>
-
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
-
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-normal text-gray-500 text-sm">Average Response Time</p>
-                            <div className="bg-purple-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-purple-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
-
-                            </div>
-                        </div>
-
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
-
-                <div className="bg-white flex justify-between flex-col h-[20vh]  p-5 w-[32.5%] border rounded-2xl border-[#E2E4EC] shadow">
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <p className="font-normal text-gray-500 text-sm">Total API Checks</p>
-                            <div className="bg-blue-200 rounded-xl h-[6vh] w-[6vh] flex justify-center items-center">
-                                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-blue-900">
-                                    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-                                </svg>
-
-                            </div>
-                        </div>
-
-                        <h1 className="font-medium text-3xl">134</h1>
-                    </div>
-                    <div className="h-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full w-full " />
-                </div>
-            </div>
-
-            <div className="h-[50vh] w-full flex my-3 gap-7">
-                <div className="h-full w-1/3 bg-white border border-[#E2E4EC] shadow rounded-2xl"></div>
-                <div className="h-full w-1/3 bg-white border border-[#E2E4EC] shadow rounded-2xl"></div>
-                <div className="h-full w-1/3 bg-white border border-[#E2E4EC] shadow rounded-2xl"></div>
-            </div>
-
-            <div className="w-full rounded-2xl bg-white border-[#E2E4EC] shadow">
-                <div className="h-[10vh] w-full"></div>
-
-                <table className="w-full">
-                    <thead className="h-[5vh] bg-[#F3F4F8] w-full">
-                        <tr className="w-full justify-center">
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">TimeStamp</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">API</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Method</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Current Status</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Status</th>
-                            <th className="p-2 text-gray-600 text-sm font-medium text-center">Response Time</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {
-                            Array.from({ length: 5 }).map((map, index) => (
-                                <tr key={index} className='h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center w-full hover:bg-gray-50'>
-                                    <td>Dec 12 2012</td>
-                                    <td>Error: 'jsonData' is of type 'unknown'.</td>
-                                    <td className="h-[7vh] text-center align-middle">
-                                        <div className="flex justify-center items-center">
-                                            <span className="text-gray-800 bg-gray-100 rounded-2xl text-[10px] px-2 py-1">
-                                                POST
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td className="h-[7vh] text-center align-middle">
-                                        <div className="flex justify-center items-center">
-                                            <span className="text-green-800 bg-green-100 rounded-2xl text-[10px] px-2 py-1">
-                                                200 OK
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>1.2sec</td>
-                                    <td>1.2sec</td>
-                                </tr>
-                            ))
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
-    )
+        <section className="overflow-hidden rounded-2xl border border-[#E2E4EC] bg-white shadow-sm"><div className="flex items-center justify-between p-5"><div><h2 className="font-semibold text-gray-900">Recent API checks</h2><p className="mt-1 text-xs text-gray-500">Latest monitoring results</p></div><Link to="/api-moniter/history" className="text-sm font-medium text-indigo-600 hover:text-indigo-800">View history</Link></div><div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead className="bg-[#F6F7FA] text-xs font-medium uppercase tracking-wide text-gray-500"><tr><th className="px-5 py-3">API</th><th className="px-4 py-3">Endpoint</th><th className="px-4 py-3">Method</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Latency</th><th className="px-5 py-3">Time</th></tr></thead><tbody className="divide-y divide-[#E2E4EC] text-sm">{recent.length ? recent.map((api) => <tr key={api.id} className="hover:bg-gray-50"><td className="px-5 py-3 font-medium text-gray-900">{api.name}</td><td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500" title={api.url}>{api.url}</td><td className="px-4 py-3"><span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">{api.method}</span></td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${api.is_success ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{api.status_code || (api.is_success ? 'Success' : 'Failed')}</span></td><td className="px-4 py-3 text-gray-600">{Number(api.response_time || 0).toFixed(0)} ms</td><td className="px-5 py-3 text-xs text-gray-500">{dateLabel(api.created_at)}</td></tr>) : <tr><td colSpan={6} className="px-5 py-12 text-center text-sm text-gray-500">No API checks yet. Send a request to see your activity here.</td></tr>}</tbody></table></div></section>
+    </div>
 }
 
 export default Dashboard

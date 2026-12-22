@@ -1,4 +1,5 @@
 
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
   Pie,
@@ -11,44 +12,88 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  AreaChart,
-  Area,
 } from 'recharts';
-
-const statusData = [
-  { name: 'Success', value: 75, color: '#22C55E' },
-  { name: 'Failed', value: 15, color: '#EF4444' },
-  { name: 'Timeout', value: 10, color: '#F59E0B' },
-];
-
-const latencyData = [
-  { name: 'Auth API', latency: 120 },
-  { name: 'User API', latency: 210 },
-  { name: 'Product API', latency: 85 },
-  { name: 'Payment API', latency: 320 },
-  { name: 'Order API', latency: 175 },
-];
-
-const trafficData = [
-  { time: '08:00', requests: 120 },
-  { time: '09:00', requests: 180 },
-  { time: '10:00', requests: 150 },
-  { time: '11:00', requests: 280 },
-  { time: '12:00', requests: 220 },
-  { time: '13:00', requests: 350 },
-  { time: '14:00', requests: 300 },
-  { time: '15:00', requests: 420 },
-];
-
-
-const stats = [
-  { title: 'Total Requests', value: '24,850', change: '+12.5%', color: 'text-blue-600' },
-  { title: 'Success Rate', value: '96.8%', change: '+2.4%', color: 'text-green-600' },
-  { title: 'Average Latency', value: '185ms', change: '-8.2%', color: 'text-purple-600' },
-  { title: 'Failed Requests', value: '795', change: '+3.1%', color: 'text-red-600' },
-];
+import { type AppDispatch, type RootState } from '../store/store';
+import { useEffect, useState } from 'react';
+import { getMonitoredAPI } from '../store/apiMoniter';
 
 const Analyze = () => {
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  const [method, getMethod] = useState('');
+
+  const { monitoredAPI } = useSelector(
+    (state: RootState) => state.moniter
+  );
+
+  useEffect(() => {
+    dispatch(getMonitoredAPI());
+  }, [dispatch]);
+
+  const collection = monitoredAPI.filter((API, index, self) =>
+    index === self.findIndex((item) => item.name === API.name)
+  );
+
+  // Filter by API name
+  const filteredAPI = monitoredAPI.filter(
+    (API) => method === '' || API.name === method
+  );
+
+  const successCount = filteredAPI.filter(
+    (API) => API.is_success === true
+  ).length;
+
+  const failedCount = filteredAPI.filter(
+    (API) => API.is_success === false
+  ).length;
+
+  const successRate = filteredAPI.length > 0
+    ? (successCount / filteredAPI.length) * 100
+    : 0;
+
+  const averageLatency = filteredAPI.length > 0
+    ? filteredAPI.reduce(
+        (total, API) => total + Number(API.response_time || 0), 0
+      ) / filteredAPI.length
+    : 0;
+
+  const stats = [
+    { title: 'Total Requests', value: filteredAPI.length },
+    { title: 'Success Rate', value: `${successRate.toFixed(1)}%` },
+    { title: 'Average Latency', value: `${averageLatency.toFixed(1)}ms` },
+    { title: 'Failed Requests', value: failedCount },
+  ];
+
+  const statusData = [
+    {
+      name: 'Success',
+      value: successCount,
+      color: '#22C55E',
+    },
+    {
+      name: 'Failed',
+      value: failedCount,
+      color: '#EF4444',
+    },
+  ];
+
+  const latencyData = collection
+    .filter((API) => method === '' || API.name === method)
+    .map((API) => {
+
+      const requests = filteredAPI.filter(
+        (item) => item.name === API.name
+      );
+
+      return {
+        name: API.name,
+        latency: requests.reduce(
+          (total, item) => total + Number(item.response_time || 0), 0
+        ) / (requests.length || 1),
+      };
+    });
+
   return (
     <div className="space-y-7 pb-8">
 
@@ -63,10 +108,18 @@ const Analyze = () => {
           </p>
         </div>
 
-        <select className="border border-[#E2E4EC] rounded-lg px-4 py-2 bg-white text-sm outline-none">
-          <option>Last 24 hours</option>
-          <option>Last 7 days</option>
-          <option>Last 30 days</option>
+        <select
+          value={method}
+          onChange={(e) => getMethod(e.target.value)}
+          className="border border-[#E2E4EC] rounded-lg px-4 py-2 bg-white text-sm outline-none"
+        >
+          <option value="">All</option>
+
+          {collection.map((item, index) => (
+            <option value={item.name} key={index}>
+              {item.name}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -83,52 +136,13 @@ const Analyze = () => {
               <h2 className="text-2xl font-semibold text-gray-800">
                 {item.value}
               </h2>
-
-              <span className={`text-xs font-medium ${item.color}`}>
-                {item.change}
-              </span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Traffic and API Status */}
-      <div className="grid grid-cols-3 gap-5 h-95">
-
-        {/* Traffic */}
-        <div className="col-span-2 bg-white border border-[#E2E4EC] shadow rounded-2xl p-5">
-          <div className="mb-5">
-            <h2 className="font-semibold text-gray-800">
-              Request Traffic
-            </h2>
-            <p className="text-xs text-gray-500 mt-1">
-              API requests throughout the day
-            </p>
-          </div>
-
-          <ResponsiveContainer width="100%" height="80%">
-            <AreaChart data={trafficData}>
-              <defs>
-                <linearGradient id="trafficColor" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366F1" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E4EC" />
-              <XAxis dataKey="time" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip />
-              <Area
-                type="monotone"
-                dataKey="requests"
-                stroke="#6366F1"
-                strokeWidth={2}
-                fill="url(#trafficColor)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+      {/* API Status and Response Time */}
+      <div className="grid grid-cols-2 gap-5 h-95">
 
         {/* Status Distribution */}
         <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl p-5">
@@ -160,7 +174,9 @@ const Analyze = () => {
             </ResponsiveContainer>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-semibold">100%</span>
+              <span className="text-2xl font-semibold">
+                {filteredAPI.length > 0 ? '100%' : '0%'}
+              </span>
               <span className="text-xs text-gray-500">Requests</span>
             </div>
           </div>
@@ -175,33 +191,34 @@ const Analyze = () => {
                   />
                   <span className="text-gray-600">{item.name}</span>
                 </div>
-                <span className="font-medium">{item.value}%</span>
+                <span className="font-medium">{item.value}</span>
               </div>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Latency Chart */}
-      <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl p-5 h-95">
-        <div className="mb-5">
-          <h2 className="font-semibold text-gray-800">
-            API Response Time
-          </h2>
-          <p className="text-xs text-gray-500 mt-1">
-            Average response latency for each monitored API
-          </p>
+        {/* API Response Time */}
+        <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl p-5">
+          <div className="mb-5">
+            <h2 className="font-semibold text-gray-800">
+              API Response Time
+            </h2>
+            <p className="text-xs text-gray-500 mt-1">
+              Average response latency for each monitored API
+            </p>
+          </div>
+
+          <ResponsiveContainer width="100%" height="80%">
+            <BarChart data={latencyData} barSize={38}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E4EC" />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis unit="ms" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+              <Tooltip />
+              <Bar dataKey="latency" fill="#6366F1" radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
 
-        <ResponsiveContainer width="100%" height="80%">
-          <BarChart data={latencyData} barSize={38}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E4EC" />
-            <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis unit="ms" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-            <Tooltip />
-            <Bar dataKey="latency" fill="#6366F1" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
       </div>
 
       {/* Recent Monitoring Results */}
@@ -220,9 +237,9 @@ const Analyze = () => {
           <Link to='/api-moniter/history'>
             <button className="text-sm cursor-pointer text-indigo-600 font-medium">
               View all
-            </button></Link>
+            </button>
+          </Link>
         </div>
-
 
         <div className="overflow-x-auto reddit">
           <table className="w-full border-collapse">
@@ -238,39 +255,43 @@ const Analyze = () => {
             </thead>
 
             <tbody>
-              {Array.from({ length: 5 }).map((_, index) => (
+              {filteredAPI.slice(0, 5).map((API, index) => (
                 <tr
                   key={index}
                   className="h-[7vh] text-sm text-gray-500 border-b border-[#E2E4EC] text-center hover:bg-gray-50"
                 >
                   <td className="p-2 text-gray-800 font-medium">
-                    User API
+                    {API.name}
                   </td>
 
                   <td className="p-2">
-                    /api/users
+                    {API.name}
                   </td>
 
                   <td className="p-2">
                     <span className="bg-gray-100 text-gray-800 rounded-2xl text-[10px] px-2 py-1">
-                      GET
+                      {API.method}
                     </span>
                   </td>
 
                   <td className="p-2">
-                    <span className="bg-green-100 text-green-800 rounded-2xl text-[10px] px-2 py-1">
-                      200 OK
+                    <span className={`rounded-2xl text-[10px] px-2 py-1 ${
+                      API.is_success
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {API.is_success ? 'Success' : 'Failed'}
                     </span>
                   </td>
 
                   <td className="p-2">
-                    120ms
+                    {API.response_time}ms
                   </td>
 
                   <td className="p-2">
-                    <span className="text-indigo-600 hover:underline">
-                      12:02:01
-                    </span>
+                    {API.created_at
+                      ? new Date(API.created_at).toLocaleTimeString()
+                      : '-'}
                   </td>
                 </tr>
               ))}

@@ -1,10 +1,14 @@
 import express from 'express';
-import { createMoniter, getAPIByName, getMoniteredAPI } from '../controllers/moniter.js';
+import { createMoniter, getAPIBId, getAPIByName, getMoniteredAPI, mergeTable } from '../controllers/moniter.js';
 import { authorize } from '../middleware/auth.js';
 
 const route = express.Router()
 
+route.get('/moniter/user/:name' , authorize, mergeTable )
+
 route.get('/moniter/:name' , getAPIByName )
+
+route.get('/moniter/id/:id' , getAPIBId )
 
 route.get('/moniter', authorize, getMoniteredAPI);
 

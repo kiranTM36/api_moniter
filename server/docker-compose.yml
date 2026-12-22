@@ -24,27 +24,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # RabbitMQ
-  rabbitmq:
-    image: rabbitmq:4-management
-    container_name: api-monitor-rabbitmq
-    restart: unless-stopped
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: kiran
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    networks:
-      - api-monitoring-network
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   # pgAdmin
   pgadmin:
     image: dpage/pgadmin4:latest

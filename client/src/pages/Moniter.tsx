@@ -27,6 +27,8 @@ const Moniter = () => {
         name : ''
     })
 
+    const [sendData , setSendData] = useState('{}')
+
     const handleChange = (e:React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const {name , value} = e.target;
         setData((prev) => ({
@@ -37,7 +39,7 @@ const Moniter = () => {
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
-        dispatch(sendApi(data))
+        dispatch(sendApi(data , sendData))
         setData({
             name : '',
             method : 'GET',
@@ -89,7 +91,8 @@ const Moniter = () => {
 
                 <div className="mt-[3vh] rounded-2xl reddit overflow-hidden border border-[#E2E4EC] bg-[#F3F4F8]">
                     <Editor
-                        value=""                        
+                        value={sendData}
+                        onChange={(value) => setSendData(value || '')}                    
                         height="20vh"
                         defaultLanguage="json"
                         theme="apiTheme"
@@ -123,7 +126,7 @@ const Moniter = () => {
                     <div className="flex justify-between gap-5 items-center border-b-2 border-[#E2E4EC] h-[7vh]">
                         <div className="flex gap-5">
                             <h1 className="font-normal text-xl text-gray-700 reddit">Response</h1>
-                            <div className="bg-green-100 text-green-700 w-fit text-sm reddit px-2 py-1 rounded-full flex justify-center gap-2 items-center"><div className="h-2 w-2 rounded-full bg-green-800" />200 OK</div>
+                            <div className={`w-fit text-sm reddit px-2 py-1 rounded-full flex justify-center gap-2 items-center ${jsonData?.data.isSuccess ? 'bg-green-100 text-green-700' : jsonData ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}><div className={`h-2 w-2 rounded-full ${jsonData?.data.isSuccess ? 'bg-green-800' : jsonData ? 'bg-red-800' : 'bg-gray-500'}`} />{jsonData ? `${jsonData.data.statusCode || 'Failed'} ${jsonData.data.isSuccess ? 'OK' : 'Error'}` : 'No response'}</div>
                         </div>
 
                         <div className="flex text-sm justify-center items-center gap-3">
@@ -146,7 +149,7 @@ const Moniter = () => {
                     <div className="flex-1 overflow-y-auto min-h-0">
                         {
                            monitoredAPI.length === 0 ? <div className="text-gray-600">No Data to Show</div> : (
-                             monitoredAPI.slice(0,3).map((API , index) => (
+                             monitoredAPI.toReversed().slice(0,3).map((API , index) => (
                                 <div key={index} className="border rounded-xl border-[#E2E4EC] w-full mb-2 bg-[#F3F4F8] p-3">
                             <div className="flex justify-between mb-1 items-center">
                                 <div className="text-[12px] px-2 bg-white border border-[#E2E4EC]">{API.method}</div>

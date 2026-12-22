@@ -6,7 +6,7 @@ import { config } from '../shared/config'
 interface apiData {
     name: string,
     url: string,
-    method: string
+    method: string,
 }
 
 interface monitoredAPI{
@@ -65,12 +65,15 @@ const apiSlice = createSlice({
 export const { setJson , setmonitoredAPI } = apiSlice.actions
 export default apiSlice.reducer
 
-export function sendApi(data: apiData) {
+export function sendApi(data: apiData , sendData : unknown) {
     return async function sendApiThunk(dispatch: AppDispatch) {
         try {
             const response = await axios.post(
                 'http://localhost:9000/api/moniter/',
-                data,{
+                {
+                    ...data,
+                    sendData
+                },{
                     withCredentials : true
                 }
             )
@@ -113,8 +116,32 @@ export function getAPIByName(name: string){
                 dispatch(setmonitoredAPI(response.data.data))
             }
         } catch (error) {
-            console.log(error);
+            console.log(error);   
+        }
+    }
+}
+
+// export function getMonitoredAPIById(id : number) {
+//     return async function getMonitoredThunk(dispatch:AppDispatch) {
+//         try {
+//             const response
+//         } catch (error) {
             
+//         }
+//     }
+// }
+
+export function getUserAPI(name : string){
+    return async function getUserApiThunk (dispatch : AppDispatch){
+        try {
+            const response = await axios.get(`${config}/moniter/user/${name}` , {
+                withCredentials : true
+            })
+
+            dispatch(setmonitoredAPI(response.data.result))
+            
+        } catch (error) {
+            console.log(error);
         }
     }
 }

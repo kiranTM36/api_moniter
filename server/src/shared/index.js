@@ -16,17 +16,9 @@ const config = {
         password: process.env.PG_PASSWORD || 'kiran',
     },
 
-    rabbitmq: {
-        url: process.env.RABBITMQ_URL || 'amqp://admin:kiran@localhost:5672',
-        queue: process.env.RABBITMQ_QUEUE || 'api_hits',
-        publisherConfirms: true,
-        retryAttempts: parseInt(process.env.RABBITMQ_RETRY_ATTEMPTS || '3', 10),
-        retryDelayMs: parseInt(process.env.RABBITMQ_RETRY_DELAY_MS || '1000', 10),
-    },
-
     jwt : {
         secret : process.env.JWT_SECRET || 'replace_with_a_long_random_secret',
-        expiresIn : '24h'
+        expiresIn : '30d'
     },
     rateLimit : {
         windowMs : parseInt('900000', 10),

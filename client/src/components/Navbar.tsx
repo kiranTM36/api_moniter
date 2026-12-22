@@ -7,7 +7,12 @@ import { logOut } from "../store/user"
 const Navbar = () => {
 
   const dispatch = useDispatch<AppDispatch>()
-  const { user } = useSelector((state:RootState) => state.user)
+  const { user , token } = useSelector((state:RootState) => state.user)
+
+  console.log(
+    user, token
+  );
+  
 
   const handleLogout = () => {
     dispatch(logOut())

@@ -136,7 +136,7 @@ const login = async (req, res) => {
         );
 
         res.cookie("API_Monitor", token, {
-            maxAge: 1000 * 60 * 60 * 24,
+            maxAge: 1000 * 60 * 60 * 24 * 30,
             httpOnly: true,
             sameSite: "strict"
         });
@@ -241,7 +241,7 @@ const logOut = (req, res) => {
     res.clearCookie('API_Monitor', {
         httpOnly: true,
         secure: false,
-        sameSite: 'lax',
+        sameSite: 'strict',
         path: '/'
     });
 
