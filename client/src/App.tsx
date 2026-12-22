@@ -11,14 +11,20 @@ import History from './pages/History'
 import Landing from "./pages/Landing"
 import Collection from "./pages/Collection"
 import SIngleCollection from "./pages/SIngleCollection"
+import ProtectRoute from "./components/ProtectRoute"
+import { useSelector } from "react-redux"
+import type { RootState } from "./store/store"
 
 const App = () => {
+
+  const {user} = useSelector((state:RootState) => state.user)
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<PageTransition><Landing></Landing></PageTransition>} />
 
-        <Route path="/api-moniter" element={<PageTransition><Home /></PageTransition>}>
+        <Route element={<ProtectRoute user={user }/>}>
+          <Route path="/api-moniter" element={<PageTransition><Home /></PageTransition>}>
 
           <Route path="dashboard" element={<PageTransition> <Dashboard /> </PageTransition> } />
           <Route path="analyze" element={<PageTransition> <Analyze /> </PageTransition> } />
@@ -28,6 +34,7 @@ const App = () => {
           <Route path="collection/:name" element={<PageTransition><SIngleCollection /></PageTransition>} />
           <Route path="history" element={<PageTransition> <History /> </PageTransition>} />
 
+        </Route>
         </Route>
 
         <Route path="/login" element={<Login />} />

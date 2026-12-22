@@ -24,8 +24,6 @@ interface monitoredAPI{
 }
 
 interface ApiResponse {
-    success: boolean
-    message: string
     data: {
         name: string
         url: string

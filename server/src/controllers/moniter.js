@@ -75,8 +75,6 @@ const createMoniter = async (req, res) => {
     ]);
 
         return res.status(201).json({
-            success: true,
-            message: 'API registered successfully',
             data: {
                 ...result.rows[0],
                 statusCode: response?.status || null,
