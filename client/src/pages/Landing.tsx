@@ -1,5 +1,5 @@
 import Navbar from '../components/Navbar'
-import { ArrowRight, Zap } from 'lucide-react'
+import { ArrowRight, Activity, BarChart3, Boxes, BellRing, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const Landing = () => {
@@ -78,10 +78,26 @@ const Landing = () => {
             </div>
 
             <div className='p-5 sm:p-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-3'>
-                <div className="border border-[#E2E4EC] w-full h-36 sm:h-[20vh] shadow rounded-2xl"></div>
-                <div className="border border-[#E2E4EC] w-full h-36 sm:h-[20vh] shadow rounded-2xl"></div>
-                <div className="border border-[#E2E4EC] w-full h-36 sm:h-[20vh] shadow rounded-2xl"></div>
-                <div className="border border-[#E2E4EC] w-full h-36 sm:h-[20vh] shadow rounded-2xl"></div>
+                <div className="border border-[#E2E4EC] bg-white w-full min-h-36 sm:min-h-[20vh] p-5 shadow rounded-2xl flex flex-col gap-2">
+                    <span className="w-fit rounded-xl bg-indigo-50 p-2 text-indigo-600"><Activity size={18} /></span>
+                    <h2 className="font-semibold text-gray-900">Live Request Testing</h2>
+                    <p className="text-sm text-gray-500">Send GET, POST, PUT, PATCH, and DELETE requests with custom JSON payloads and inspect live responses.</p>
+                </div>
+                <div className="border border-[#E2E4EC] bg-white w-full min-h-36 sm:min-h-[20vh] p-5 shadow rounded-2xl flex flex-col gap-2">
+                    <span className="w-fit rounded-xl bg-green-50 p-2 text-green-600"><BarChart3 size={18} /></span>
+                    <h2 className="font-semibold text-gray-900">Real-Time Analytics</h2>
+                    <p className="text-sm text-gray-500">Track total requests, success rates, and average latency with interactive charts and endpoint breakdowns.</p>
+                </div>
+                <div className="border border-[#E2E4EC] bg-white w-full min-h-36 sm:min-h-[20vh] p-5 shadow rounded-2xl flex flex-col gap-2">
+                    <span className="w-fit rounded-xl bg-blue-50 p-2 text-blue-600"><Boxes size={18} /></span>
+                    <h2 className="font-semibold text-gray-900">API Collections</h2>
+                    <p className="text-sm text-gray-500">Organize endpoints by name, filter request history by method, and review performance in one place.</p>
+                </div>
+                <div className="border border-[#E2E4EC] bg-white w-full min-h-36 sm:min-h-[20vh] p-5 shadow rounded-2xl flex flex-col gap-2">
+                    <span className="w-fit rounded-xl bg-red-50 p-2 text-red-600"><BellRing size={18} /></span>
+                    <h2 className="font-semibold text-gray-900">Error & Incident Tracking</h2>
+                    <p className="text-sm text-gray-500">Spot failed checks quickly with status codes, timestamps, and error details in a unified timeline.</p>
+                </div>
             </div>
 
         </div>

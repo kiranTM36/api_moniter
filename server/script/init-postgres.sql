@@ -24,20 +24,6 @@ CREATE TABLE monitored_apis (
         ON DELETE CASCADE
 );
 
--- 3. Monitoring schedules
-CREATE TABLE monitoring_schedules (
-    id SERIAL PRIMARY KEY,
-    api_id INT NOT NULL,
-    interval_seconds INT NOT NULL DEFAULT 60,
-    next_check_at TIMESTAMP,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_api_schedule
-        FOREIGN KEY (api_id)
-        REFERENCES monitored_apis(id)
-        ON DELETE CASCADE
-);
-
 -- 4. Monitoring results
 CREATE TABLE monitoring_results (
     id BIGSERIAL PRIMARY KEY,
@@ -45,7 +31,6 @@ CREATE TABLE monitoring_results (
     status_code INT,
     response_time INT,
     is_success BOOLEAN NOT NULL,
-    response_headers JSONB,
     error_message TEXT,
     checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

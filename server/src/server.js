@@ -29,7 +29,7 @@ async function startServer() {
 
 
         // Start Express server
-        app.listen(config.port, () => {
+        app.listen(config.port,"0.0.0.0", () => {
             logger.info(`Server is running on port ${config.port}`);
         });
 

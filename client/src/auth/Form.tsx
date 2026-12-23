@@ -222,7 +222,7 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
 
                             <a
                                 className="ml-1 font-semibold text-indigo-600"
-                                href="/register"
+                                href="/signup"
                             >
                                 Create Account
                             </a>

@@ -17,6 +17,20 @@ const requiredEnv = (name) => {
 
 const nodeEnv = process.env.NODE_ENV || 'development'
 const isProduction = nodeEnv === 'production'
+const databaseUrl = process.env.DATABASE_URL?.trim() || undefined
+
+const resolvePostgresSsl = () => {
+    if (process.env.PG_SSL === 'true') {
+        return { rejectUnauthorized: false }
+    }
+    if (process.env.PG_SSL === 'false') {
+        return false
+    }
+    if (databaseUrl && (databaseUrl.includes('rlwy.net') || databaseUrl.includes('sslmode=require'))) {
+        return { rejectUnauthorized: false }
+    }
+    return undefined
+}
 
 const config = {
     node_env: nodeEnv,
@@ -26,11 +40,13 @@ const config = {
     clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 
     postgres: {
+        connectionString: databaseUrl,
+        ssl: resolvePostgresSsl(),
         host: process.env.PG_HOST || 'localhost',
         port: parseInt(process.env.PG_PORT || '5432', 10),
         database: process.env.PG_DATABASE || 'api_monitoring',
         user: process.env.PG_USER || 'postgres',
-        password: requiredEnv('PG_PASSWORD'),
+        password: databaseUrl ? process.env.PG_PASSWORD : requiredEnv('PG_PASSWORD'),
     },
 
     jwt: {
