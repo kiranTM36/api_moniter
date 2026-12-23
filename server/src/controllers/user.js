@@ -137,7 +137,7 @@ const login = async (req, res) => {
         );
 
         res.cookie("API_Monitor", token, {
-            maxAge : 1000*60*60*24*30,
+    maxAge: 1000 * 60 * 60 * 24 * 30,
     httpOnly: true,
     secure: true,
     sameSite: "none",
@@ -215,13 +215,15 @@ const googleLogin = async (req, res) => {
         res.cookie("API_Monitor", token, {
             maxAge: 1000 * 60 * 60 * 24 * 30,
             httpOnly: true,
-            secure: config.cookie.secure,
-            sameSite: config.cookie.sameSite
+            secure: true,
+            sameSite: "none",
+            path: "/"
         });
 
         return res.status(200).json({
             success: true,
             message: "User login successfully",
+            token: token,
             user: {
                 id: user.id,
                 name: user.name,
@@ -244,8 +246,8 @@ const googleLogin = async (req, res) => {
 const logOut = (req, res) => {
     res.clearCookie('API_Monitor', {
         httpOnly: true,
-        secure: config.cookie.secure,
-        sameSite: config.cookie.sameSite,
+        secure: true,
+        sameSite: 'none',
         path: '/'
     });
 

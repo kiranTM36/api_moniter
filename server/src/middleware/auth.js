@@ -4,10 +4,14 @@ import config from '../shared/index.js';
 
 const authorize = async (req, res, next) => {
     try {
-        const token = req.cookies?.API_Monitor;
+        const authHeader = req.headers.authorization;
+        const bearerToken = authHeader?.startsWith("Bearer ")
+            ? authHeader.slice(7).trim()
+            : undefined;
+        const token = req.cookies?.API_Monitor || bearerToken;
 
         console.log("Cookies received:", req.cookies);
-        console.log("Token received:", token ? "YES" : "NO");
+        console.log("Token received:", token ? (req.cookies?.API_Monitor ? "COOKIE" : "BEARER") : "NO");
 
         if (!token) {
             return res.status(401).json({

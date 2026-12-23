@@ -63,6 +63,14 @@ const apiSlice = createSlice({
 export const { setJson , setmonitoredAPI } = apiSlice.actions
 export default apiSlice.reducer
 
+const authConfig = () => {
+    const token = localStorage.getItem('API_token')
+    return {
+        withCredentials: true,
+        ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+    }
+}
+
 export function sendApi(data: apiData , sendData : unknown) {
     return async function sendApiThunk(dispatch: AppDispatch) {
         try {
@@ -71,9 +79,8 @@ export function sendApi(data: apiData , sendData : unknown) {
                 {
                     ...data,
                     sendData
-                },{
-                    withCredentials : true
-                }
+                },
+                authConfig()
             )
 
             if (response.status === 201) {
@@ -90,9 +97,7 @@ export function sendApi(data: apiData , sendData : unknown) {
 export function getMonitoredAPI(){ //dispatch:AppDispatch
     return async function getMoniteredAPIThunk(dispatch:AppDispatch) {
         try {
-            const response = await axios.get(`${config}/moniter` , {
-                withCredentials : true
-            })
+            const response = await axios.get(`${config}/moniter` , authConfig())
 
             dispatch(setmonitoredAPI(response.data.data))
             
@@ -106,9 +111,7 @@ export function getMonitoredAPI(){ //dispatch:AppDispatch
 export function getAPIByName(name: string){
     return async function getAPIByName(dispatch:AppDispatch) {
         try {
-            const response = await axios.get(`${config}/moniter/${name}` , {
-                withCredentials : true
-            })
+            const response = await axios.get(`${config}/moniter/${name}` , authConfig())
 
             if(response.status === 200){
                 dispatch(setmonitoredAPI(response.data.data))
@@ -132,9 +135,7 @@ export function getAPIByName(name: string){
 export function getUserAPI(name : string){
     return async function getUserApiThunk (dispatch : AppDispatch){
         try {
-            const response = await axios.get(`${config}/moniter/user/${name}` , {
-                withCredentials : true
-            })
+            const response = await axios.get(`${config}/moniter/user/${name}` , authConfig())
 
             dispatch(setmonitoredAPI(response.data.result))
             
