@@ -11,7 +11,14 @@ import moniterRoute from './routers/moniter.route.js';
 const app = express();
 
 app.use(cors({
-    origin: config.clientUrl,
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true)
+        const normalizedOrigin = origin.replace(/\/+$/, '')
+        if (config.clientUrls.includes(normalizedOrigin)) {
+            return callback(null, true)
+        }
+        return callback(null, false)
+    },
     credentials: true
 }))
 

@@ -32,12 +32,22 @@ const resolvePostgresSsl = () => {
     return undefined
 }
 
+const defaultClientUrls = ['https://api-moniter-phi.vercel.app', 'http://localhost:5173']
+
+const parseClientUrls = (value) => {
+    const urls = (value ? value.split(',') : defaultClientUrls)
+        .map((url) => url.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+
+    return [...new Set(urls)]
+}
+
 const config = {
     node_env: nodeEnv,
 
     port: parseInt(process.env.PORT || '9000', 10),
 
-    clientUrl: process.env.CLIENT_URL || 'https://api-moniter-phi.vercel.app',
+    clientUrls: parseClientUrls(process.env.CLIENT_URL),
 
     postgres: {
         connectionString: databaseUrl,
