@@ -137,11 +137,12 @@ const login = async (req, res) => {
         );
 
         res.cookie("API_Monitor", token, {
-            maxAge: 1000 * 60 * 60 * 24 * 30,
-            httpOnly: true,
-            secure: config.cookie.secure,
-            sameSite: config.cookie.sameSite
-        });
+            maxAge : 1000*60*60*24*30,
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/"
+});
 
         return res.status(200).json({
             success: true,
