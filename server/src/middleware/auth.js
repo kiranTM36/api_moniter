@@ -4,11 +4,8 @@ import config from '../shared/index.js';
 
 const authorize = async (req, res, next) => {
     try {
-        const authHeader = req.headers.authorization;
-        const bearerToken = authHeader?.startsWith("Bearer ")
-            ? authHeader.slice(7).trim()
-            : undefined;
-        const token = req.cookies?.API_Monitor || bearerToken;
+        const authToken = req.headers.authorization;
+        const token =authToken && authToken.split(' ')[1]
 
         if (!token) {
             return res.status(401).json({

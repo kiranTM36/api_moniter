@@ -12,13 +12,7 @@ interface NavbarProps {
 const Navbar = ({ onMenuClick }: NavbarProps) => {
 
   const dispatch = useDispatch<AppDispatch>()
-  const { user , token } = useSelector((state:RootState) => state.user)
-
-  console.log(
-    user, token
-  );
-  
-
+  const { user } = useSelector((state:RootState) => state.user)
   const handleLogout = () => {
     dispatch(logOut())
   }

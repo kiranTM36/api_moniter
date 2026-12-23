@@ -1,3 +1,4 @@
+
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import axios from 'axios'
 import type { AppDispatch } from './store'
@@ -9,18 +10,18 @@ interface apiData {
     method: string,
 }
 
-interface monitoredAPI{
-    error_message : string
-    is_success : boolean
-    status_code : number
-    url : string
-    id : number,
-    user_id :  number,
-    name : string,
-    method : string,
-    is_active : boolean,
-    created_at : Date,
-    response_time : number
+interface monitoredAPI {
+    error_message: string
+    is_success: boolean
+    status_code: number
+    url: string
+    id: number,
+    user_id: number,
+    name: string,
+    method: string,
+    is_active: boolean,
+    created_at: Date,
+    response_time: number
 }
 
 interface ApiResponse {
@@ -39,12 +40,12 @@ interface ApiResponse {
 
 interface moniterState {
     jsonData: ApiResponse | null,
-    monitoredAPI : monitoredAPI[]
+    monitoredAPI: monitoredAPI[]
 }
 
 const initialState: moniterState = {
     jsonData: null,
-    monitoredAPI : []
+    monitoredAPI: []
 }
 
 const apiSlice = createSlice({
@@ -54,33 +55,33 @@ const apiSlice = createSlice({
         setJson(state, action: PayloadAction<ApiResponse | null>) {
             state.jsonData = action.payload
         },
-        setmonitoredAPI(state , action : PayloadAction<monitoredAPI[]>){
+        setmonitoredAPI(state, action: PayloadAction<monitoredAPI[]>) {
             state.monitoredAPI = action.payload
         }
     }
 })
 
-export const { setJson , setmonitoredAPI } = apiSlice.actions
+export const { setJson, setmonitoredAPI } = apiSlice.actions
 export default apiSlice.reducer
 
-const authConfig = () => {
-    const token = localStorage.getItem('API_token')
-    return {
-        withCredentials: true,
-        ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
-    }
-}
 
-export function sendApi(data: apiData , sendData : unknown) {
+export function sendApi(data: apiData, sendData: unknown) {
     return async function sendApiThunk(dispatch: AppDispatch) {
         try {
+            const token = localStorage.getItem('API_token')
+
             const response = await axios.post(
                 `${config}/moniter/`,
                 {
                     ...data,
                     sendData
                 },
-                authConfig()
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    withCredentials: true
+                }
             )
 
             if (response.status === 201) {
@@ -94,53 +95,78 @@ export function sendApi(data: apiData , sendData : unknown) {
     }
 }
 
-export function getMonitoredAPI(){ //dispatch:AppDispatch
-    return async function getMoniteredAPIThunk(dispatch:AppDispatch) {
+
+export function getMonitoredAPI() {
+    return async function getMoniteredAPIThunk(dispatch: AppDispatch) {
         try {
-            const response = await axios.get(`${config}/moniter` , authConfig())
+            const token = localStorage.getItem('API_token')
+
+            const response = await axios.get(
+                `${config}/moniter/`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    withCredentials: true
+                }
+            )
+
+            console.log("response", response.data)
 
             dispatch(setmonitoredAPI(response.data.data))
-            
+
         } catch (error) {
-            console.log(error);
-            
+            console.log(error)
         }
     }
 }
 
-export function getAPIByName(name: string){
-    return async function getAPIByName(dispatch:AppDispatch) {
-        try {
-            const response = await axios.get(`${config}/moniter/${name}` , authConfig())
 
-            if(response.status === 200){
+export function getAPIByName(name: string) {
+    return async function getAPIByNameThunk(dispatch: AppDispatch) {
+        try {
+            const token = localStorage.getItem('API_token')
+
+            const response = await axios.get(
+                `${config}/moniter/${name}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    withCredentials: true
+                }
+            )
+
+            if (response.status === 200) {
                 dispatch(setmonitoredAPI(response.data.data))
             }
+
         } catch (error) {
-            console.log(error);   
+            console.log(error)
         }
     }
 }
 
-// export function getMonitoredAPIById(id : number) {
-//     return async function getMonitoredThunk(dispatch:AppDispatch) {
-//         try {
-//             const response
-//         } catch (error) {
-            
-//         }
-//     }
-// }
 
-export function getUserAPI(name : string){
-    return async function getUserApiThunk (dispatch : AppDispatch){
+export function getUserAPI(name: string) {
+    return async function getUserApiThunk(dispatch: AppDispatch) {
         try {
-            const response = await axios.get(`${config}/moniter/user/${name}` , authConfig())
+            const token = localStorage.getItem('API_token')
+
+            const response = await axios.get(
+                `${config}/moniter/user/${name}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    withCredentials: true
+                }
+            )
 
             dispatch(setmonitoredAPI(response.data.result))
-            
+
         } catch (error) {
-            console.log(error);
+            console.log(error)
         }
     }
 }

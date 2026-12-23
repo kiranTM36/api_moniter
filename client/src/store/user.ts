@@ -17,6 +17,8 @@ interface userState {
     token: string;
 }
 
+const token = localStorage.getItem('API_token')
+
 const initialState: userState = {
     user: JSON.parse(localStorage.getItem("API_User") || "null"),
     token: localStorage.getItem("API_token") || ""
@@ -47,7 +49,12 @@ export function login(data: data) {
             const response = await axios.post(
                 `${config}/user/login`,
                 data,
-                { withCredentials: true }
+                { 
+                    headers : {
+                        Authorization : `Bearer ${token}`
+                    },
+                    withCredentials : true
+                 }
             );
 
             if (response.status === 200) {
@@ -103,7 +110,12 @@ export function googleLogin(data: googledata) {
             const response = await axios.post(
                 `${config}/user/login/google`,
                 data,
-                { withCredentials: true }
+                { 
+                    headers : {
+                        Authorization : `Bearer ${token}`
+                    },
+                    withCredentials : true
+                 }
             );
 
             if (response.status === 200) {
@@ -134,7 +146,12 @@ export function logOut() {
             await axios.post(
                 `${config}/user/logout`,
                 {},
-                { withCredentials: true }
+                { 
+                    headers : {
+                        Authorization : `Bearer ${token}`
+                    },
+                    withCredentials : true
+                }
             );
 
             dispatch(setUser(null));
