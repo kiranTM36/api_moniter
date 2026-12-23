@@ -1,6 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { type AppDispatch } from '../store/store'
 import { googleLogin } from '../store/user'
 
@@ -26,6 +27,7 @@ interface props {
 
 const Form: React.FC<props> = ({ name, onEvent }) => {
     const dispatch = useDispatch<AppDispatch>()
+    const navigate = useNavigate()
     const { user, isAuthenticated, loginWithRedirect } = useAuth0()
 
     const [data, setData] = useState<data>({
@@ -53,10 +55,17 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
             email_verified: user.email_verified!
         };
 
-        dispatch(googleLogin(userData));
+        const syncGoogleLogin = async () => {
+            const success = await dispatch(googleLogin(userData));
+            if (success) {
+                navigate('/api-moniter/dashboard', { replace: true });
+            }
+        };
+
+        syncGoogleLogin();
     }
 
-}, [isAuthenticated, user, dispatch]);
+}, [isAuthenticated, user, dispatch, navigate]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target

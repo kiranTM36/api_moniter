@@ -10,7 +10,7 @@ const Signup = () => {
   const handleSignUp = async( data : data) => {
     const success = await dispatch(signUp(data))
     if(success){
-      navigate('/login')
+      navigate('/login', { replace: true })
     }
   }
   return (

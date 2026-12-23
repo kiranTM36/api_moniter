@@ -42,7 +42,7 @@ export default userSlice.reducer;
 
 // Normal Login
 export function login(data: data) {
-    return async function loginThunk() {
+    return async function loginThunk(dispatch: AppDispatch) {
         try {
             const response = await axios.post(
                 `${config}/user/login`,
@@ -56,8 +56,8 @@ export function login(data: data) {
                 
                 localStorage.setItem("API_User", JSON.stringify(response.data.user));
 
-                // dispatch(setUser(response.data.user));
-                // dispatch(setToken(response.data.token));
+                dispatch(setUser(response.data.user));
+                dispatch(setToken(response.data.token));
 
                 return true;
             }
@@ -108,10 +108,12 @@ export function googleLogin(data: googledata) {
 
             if (response.status === 200) {
                 localStorage.setItem("API_User", JSON.stringify(response.data.user));
-                localStorage.setItem("API_token", response.data.token);
+                if (response.data.token) {
+                    localStorage.setItem("API_token", response.data.token);
+                    dispatch(setToken(response.data.token));
+                }
 
                 dispatch(setUser(response.data.user));
-                dispatch(setToken(response.data.token));
 
                 return true;
             }

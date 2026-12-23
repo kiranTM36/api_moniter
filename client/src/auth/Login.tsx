@@ -11,7 +11,7 @@ const Login = () => {
     const sucess = await dispatch(login(data))
 
     if(sucess){
-      navigate('/api-moniter/dashboard')
+      navigate('/api-moniter/dashboard', { replace: true })
     }
   }
   return (
