@@ -11,16 +11,12 @@ import moniterRoute from './routers/moniter.route.js';
 const app = express();
 
 app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin) return callback(null, true)
-        const normalizedOrigin = origin.replace(/\/+$/, '')
-        if (config.clientUrls.includes(normalizedOrigin)) {
-            return callback(null, true)
-        }
-        return callback(null, false)
-    },
+    origin: [
+        "http://localhost:5173",
+        "https://api-moniter-phi.vercel.app"
+    ],
     credentials: true
-}))
+}));
 
 app.use(express.json())
 app.use(cookieParse())
