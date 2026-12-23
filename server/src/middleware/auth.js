@@ -10,9 +10,6 @@ const authorize = async (req, res, next) => {
             : undefined;
         const token = req.cookies?.API_Monitor || bearerToken;
 
-        console.log("Cookies received:", req.cookies);
-        console.log("Token received:", token ? (req.cookies?.API_Monitor ? "COOKIE" : "BEARER") : "NO");
-
         if (!token) {
             return res.status(401).json({
                 success: false,
