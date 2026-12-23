@@ -27,16 +27,16 @@ const SIngleCollection = () => {
   return (
     <div>
     
-    <div className="w-full pt-4 rounded-2xl bg-white border-[#E2E4EC] shadow">
+    <div className="w-full pt-4 rounded-2xl bg-white border-[#E2E4EC] shadow overflow-hidden">
 
-                <div className="mt-2 px-4 w-full flex justify-between mb-3 items-center">
+                <div className="mt-2 px-4 w-full flex flex-col sm:flex-row justify-between mb-3 items-stretch sm:items-center gap-3">
                     <div>
                         <h1 className='text-2xl text-gray-800 font-semibold mb-1'>API's Endpoints</h1>
                         <p className='text-gray-500 text-sm'>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Nam dolor sunt nihil repellendus quam odit.</p>
                     </div>
-                    <div className='h-[5vh] mb-3 w-1/3 flex gap-3 justify-end items-center reddit text-sm'>
+                    <div className='h-10 lg:h-[5vh] mb-1 sm:mb-3 w-full sm:w-auto lg:w-1/3 flex gap-3 justify-start sm:justify-end items-center reddit text-sm'>
                        
-                        <select onChange={(e)=> getMethod(e.target.value)} name="" id="" className='rounded-sm reddit  h-full w-3/10 bg-white border border-[#E2E4EC]'>
+                        <select onChange={(e)=> getMethod(e.target.value)} name="" id="" className='rounded-sm reddit  h-full w-full sm:w-36 lg:w-3/10 min-w-28 px-2 bg-white border border-[#E2E4EC]'>
                             <option value="">METHOD</option>
                             {
                                 methods.map((method, index) => (
@@ -48,7 +48,8 @@ const SIngleCollection = () => {
 
                 </div>
 
-                <table className="w-full reddit">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] reddit">
                     <thead className="h-[5vh] bg-[#F3F4F8]">
                         <tr>
                             <th className="p-2 text-gray-600 text-sm font-medium">Name</th>
@@ -92,7 +93,7 @@ const SIngleCollection = () => {
                                         { API.method === 'DELETE' && <div className="text-red-800 bg-red-100 font-semibold rounded-2xl text-[10px] px-3 py-1 whitespace-nowrap w-fit">DELETE</div>   }
                                     </td>
 
-                                    <td className="p-2">{API.url}</td>
+                                    <td className="p-2 max-w-xs truncate" title={API.url}>{API.url}</td>
 
                                     <td className="p-2">
                                         <div className="text-green-800 bg-green-100 w-fit rounded-2xl text-[10px] px-2 py-1 mx-auto">
@@ -109,6 +110,7 @@ const SIngleCollection = () => {
                         )}
                     </tbody>
                 </table>
+                </div>
             </div>
     </div>
   )

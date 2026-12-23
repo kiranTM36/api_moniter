@@ -4,6 +4,7 @@ import z, {
 import bcrypt from 'bcrypt';
 import postgresConnection from '../shared/postgresdb.js';
 import jwt from 'jsonwebtoken'
+import config from '../shared/index.js';
 
 // Validate registration data
 const registerSchema = z.object({
@@ -130,15 +131,16 @@ const login = async (req, res) => {
                 email: user.email,
                 role: user.role
             },
-            "api_moniter", {
-                expiresIn: '30d'
+            config.jwt.secret, {
+                expiresIn: config.jwt.expiresIn
             }
         );
 
         res.cookie("API_Monitor", token, {
             maxAge: 1000 * 60 * 60 * 24 * 30,
             httpOnly: true,
-            sameSite: "strict"
+            secure: config.cookie.secure,
+            sameSite: config.cookie.sameSite
         });
 
         return res.status(200).json({
@@ -203,16 +205,17 @@ const googleLogin = async (req, res) => {
                 email: user.email,
                 role: user.role
             },
-            "api_moniter",
+            config.jwt.secret,
             {
-                expiresIn: "30d"
+                expiresIn: config.jwt.expiresIn
             }
         );
 
         res.cookie("API_Monitor", token, {
             maxAge: 1000 * 60 * 60 * 24 * 30,
             httpOnly: true,
-            sameSite: "strict"
+            secure: config.cookie.secure,
+            sameSite: config.cookie.sameSite
         });
 
         return res.status(200).json({
@@ -240,8 +243,8 @@ const googleLogin = async (req, res) => {
 const logOut = (req, res) => {
     res.clearCookie('API_Monitor', {
         httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
+        secure: config.cookie.secure,
+        sameSite: config.cookie.sameSite,
         path: '/'
     });
 

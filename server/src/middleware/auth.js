@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import postgresConnection from '../shared/postgresdb.js';
+import config from '../shared/index.js';
 
 const authorize = async (req, res, next) => {
     try {
@@ -12,7 +13,7 @@ const authorize = async (req, res, next) => {
             });
         }
 
-        const decoded = jwt.verify(token, 'api_moniter');
+        const decoded = jwt.verify(token, config.jwt.secret);
 
         const sql = "SELECT * FROM users WHERE email = $1";
 

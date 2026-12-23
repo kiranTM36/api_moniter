@@ -23,15 +23,15 @@ const Collection = () => {
 
     return (
         <div>
-            <div className="w-full pt-4 rounded-2xl bg-white border-[#E2E4EC] shadow">
+            <div className="w-full pt-4 rounded-2xl bg-white border-[#E2E4EC] shadow overflow-hidden">
 
-                <div className="mt-2 px-4 w-full flex justify-between mb-3 items-center">
+                <div className="mt-2 px-4 w-full flex flex-col sm:flex-row justify-between mb-3 items-stretch sm:items-center gap-3">
                     <div>
                         <h1 className='text-2xl text-gray-800 font-semibold mb-1'>API's Endpoints</h1>
                         <p className='text-gray-500 text-sm'>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Nam dolor sunt nihil repellendus quam odit.</p>
                     </div>
-                    <div className='h-[5vh] mb-3 w-1/3 flex gap-3 justify-start items-center reddit text-sm'>
-                        <input onChange={(e)=>setSearch(e.target.value)} type="text" placeholder="Search URL ......" className='px-4 text-gray-700 bg-[#FFFFFF]  outline-none border border-[#E2E4EC] rounded-sm w-7/10 h-full' />
+                    <div className='h-10 lg:h-[5vh] mb-1 sm:mb-3 w-full sm:w-1/2 lg:w-1/3 flex gap-3 justify-start sm:justify-end items-center reddit text-sm'>
+                        <input onChange={(e)=>setSearch(e.target.value)} type="text" placeholder="Search URL ......" className='px-4 text-gray-700 bg-[#FFFFFF]  outline-none border border-[#E2E4EC] rounded-sm w-full lg:w-7/10 h-full' />
 
                         {/* <select name="" id="" className='rounded-sm reddit  h-full w-3/10 bg-white border border-[#E2E4EC]'>
                             <option value="">METHOD</option>
@@ -45,7 +45,8 @@ const Collection = () => {
 
                 </div>
 
-                <table className="w-full reddit">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] reddit">
                     <thead className="h-[5vh] bg-[#F3F4F8]">
                         <tr>
                             <th className="p-2 text-gray-600 text-sm font-medium">Name</th>
@@ -100,6 +101,7 @@ const Collection = () => {
                     )}
                 </tbody>
                 </table>
+                </div>
             </div>
         </div>
     )

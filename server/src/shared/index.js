@@ -1,29 +1,52 @@
-
 import dotenv from 'dotenv'
+import path from 'path'
+import { fileURLToPath } from 'url'
 
-dotenv.config()
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') })
+
+const requiredEnv = (name) => {
+    const value = process.env[name]
+    if (!value) {
+        throw new Error(`Missing required environment variable: ${name}`)
+    }
+    return value
+}
+
+const nodeEnv = process.env.NODE_ENV || 'development'
+const isProduction = nodeEnv === 'production'
 
 const config = {
-    node_env: process.env.NODE_ENV || 'development',
+    node_env: nodeEnv,
 
     port: parseInt(process.env.PORT || '9000', 10),
+
+    clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 
     postgres: {
         host: process.env.PG_HOST || 'localhost',
         port: parseInt(process.env.PG_PORT || '5432', 10),
         database: process.env.PG_DATABASE || 'api_monitoring',
         user: process.env.PG_USER || 'postgres',
-        password: process.env.PG_PASSWORD || 'kiran',
+        password: requiredEnv('PG_PASSWORD'),
     },
 
-    jwt : {
-        secret : process.env.JWT_SECRET || 'replace_with_a_long_random_secret',
-        expiresIn : '30d'
+    jwt: {
+        secret: requiredEnv('JWT_SECRET'),
+        expiresIn: process.env.JWT_EXPIRES_IN || '30d',
     },
-    rateLimit : {
-        windowMs : parseInt('900000', 10),
-        maxRequests : parseInt('1000' , 10),
-    }
+
+    cookie: {
+        secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProduction,
+        sameSite: process.env.COOKIE_SAMESITE || 'strict',
+    },
+
+    rateLimit: {
+        windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
+        maxRequests: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+    },
 }
 
 export default config

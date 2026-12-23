@@ -98,7 +98,7 @@ const Analyze = () => {
     <div className="space-y-7 pb-8">
 
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-gray-800">
             API Analytics
@@ -111,7 +111,7 @@ const Analyze = () => {
         <select
           value={method}
           onChange={(e) => getMethod(e.target.value)}
-          className="border border-[#E2E4EC] rounded-lg px-4 py-2 bg-white text-sm outline-none"
+          className="w-full sm:w-auto border border-[#E2E4EC] rounded-lg px-4 py-2 bg-white text-sm outline-none"
         >
           <option value="">All</option>
 
@@ -124,7 +124,7 @@ const Analyze = () => {
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
         {stats.map((item, index) => (
           <div
             key={index}
@@ -142,10 +142,10 @@ const Analyze = () => {
       </div>
 
       {/* API Status and Response Time */}
-      <div className="grid grid-cols-2 gap-5 h-95">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:h-95">
 
         {/* Status Distribution */}
-        <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl p-5">
+        <div className="min-w-0 bg-white border border-[#E2E4EC] shadow rounded-2xl p-4 sm:p-5">
           <h2 className="font-semibold text-gray-800">
             Request Status
           </h2>
@@ -198,7 +198,7 @@ const Analyze = () => {
         </div>
 
         {/* API Response Time */}
-        <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl p-5">
+        <div className="min-w-0 bg-white border border-[#E2E4EC] shadow rounded-2xl p-4 sm:p-5 flex flex-col">
           <div className="mb-5">
             <h2 className="font-semibold text-gray-800">
               API Response Time
@@ -208,23 +208,25 @@ const Analyze = () => {
             </p>
           </div>
 
-          <ResponsiveContainer width="100%" height="80%">
-            <BarChart data={latencyData} barSize={38}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E4EC" />
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis unit="ms" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip />
-              <Bar dataKey="latency" fill="#6366F1" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="h-64 lg:h-auto lg:flex-1 min-h-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={latencyData} barSize={38}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E4EC" />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis unit="ms" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                <Tooltip />
+                <Bar dataKey="latency" fill="#6366F1" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
       </div>
 
       {/* Recent Monitoring Results */}
-      <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl">
+      <div className="bg-white border border-[#E2E4EC] shadow rounded-2xl overflow-hidden">
 
-        <div className="flex justify-between items-center p-5">
+        <div className="flex flex-wrap justify-between items-center gap-2 p-4 sm:p-5">
           <div>
             <h2 className="font-semibold text-gray-800">
               Recent Monitoring Results
@@ -235,14 +237,14 @@ const Analyze = () => {
           </div>
 
           <Link to='/api-moniter/history'>
-            <button className="text-sm cursor-pointer text-indigo-600 font-medium">
+            <button className="text-sm cursor-pointer text-indigo-600 font-medium whitespace-nowrap">
               View all
             </button>
           </Link>
         </div>
 
         <div className="overflow-x-auto reddit">
-          <table className="w-full border-collapse">
+          <table className="w-full min-w-[640px] border-collapse">
             <thead className="h-[5vh] bg-[#F3F4F8]">
               <tr>
                 <th className="p-2 text-gray-600 text-sm font-medium text-center">API Name</th>

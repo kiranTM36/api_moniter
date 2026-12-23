@@ -11,7 +11,7 @@ import moniterRoute from './routers/moniter.route.js';
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: config.clientUrl,
     credentials: true
 }))
 

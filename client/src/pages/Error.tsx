@@ -56,11 +56,11 @@ const Error = () => {
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-[#E2E4EC] bg-white shadow-sm">
-            <div className="flex flex-col gap-4 border-b border-[#E2E4EC] p-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-4 border-b border-[#E2E4EC] p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
                 <div><h2 className="font-semibold text-gray-900">Failed requests</h2><p className="mt-1 text-xs text-gray-500">{failures.length} matching {failures.length === 1 ? 'record' : 'records'}</p></div>
-                <div className="flex gap-2">
-                    <label className="flex min-w-52 items-center gap-2 rounded-lg border border-[#E2E4EC] px-3 text-sm text-gray-400"><Search size={16} /><input aria-label="Search failed requests" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search errors or endpoints" className="h-10 w-full outline-none text-gray-700" /></label>
-                    <select aria-label="Filter by method" value={method} onChange={(e) => setMethod(e.target.value)} className="rounded-lg border border-[#E2E4EC] bg-white px-3 text-sm text-gray-700 outline-none"><option value="">All methods</option>{methods.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+                <div className="flex flex-col sm:flex-row gap-2">
+                    <label className="flex min-w-0 flex-1 sm:min-w-52 items-center gap-2 rounded-lg border border-[#E2E4EC] px-3 text-sm text-gray-400"><Search size={16} className="shrink-0" /><input aria-label="Search failed requests" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search errors or endpoints" className="h-10 w-full min-w-0 outline-none text-gray-700" /></label>
+                    <select aria-label="Filter by method" value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 sm:h-auto shrink-0 rounded-lg border border-[#E2E4EC] bg-white px-3 text-sm text-gray-700 outline-none"><option value="">All methods</option>{methods.map((item) => <option key={item} value={item}>{item}</option>)}</select>
                 </div>
             </div>
             <div className="overflow-x-auto">

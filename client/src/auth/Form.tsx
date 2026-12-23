@@ -71,19 +71,19 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
         onEvent(data)
     }
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-dvh overflow-y-auto bg-gray-50">
 
-            <div className="flex min-h-[80vh] flex-col justify-center py-12 sm:px-6 lg:px-8">
+            <div className="flex min-h-[80dvh] flex-col justify-center px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
 
                 <div className="text-center sm:mx-auto sm:w-full sm:max-w-md">
-                    <h1 className="text-3xl font-extrabold text-gray-900">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
                         {name}
                     </h1>
                 </div>
 
                 <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
 
-                    <div className="bg-white px-4 pb-4 pt-8 sm:rounded-lg sm:px-10 sm:pb-6 sm:shadow">
+                    <div className="bg-white px-5 pb-6 pt-8 rounded-lg shadow sm:px-10">
 
                         <form className="space-y-6" onSubmit={handleSubmit}>
 
@@ -149,7 +149,7 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
 
                                 <div className="flex items-center">
                                     <input
