@@ -15,6 +15,6 @@ route.get('/moniter', authorize, getMoniteredAPI);
 
 route.post('/moniter', authorize, createMoniter);
 
-ro.get('/user/all' , user)
+route.get('/user/all' , user)
 
 export default route
