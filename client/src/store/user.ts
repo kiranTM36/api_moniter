@@ -50,9 +50,6 @@ export function login(data: data) {
                 `${config}/user/login`,
                 data,
                 { 
-                    headers : {
-                        Authorization : `Bearer ${token}`
-                    },
                     withCredentials : true
                  }
             );
