@@ -67,7 +67,7 @@ export function sendApi(data: apiData , sendData : unknown) {
     return async function sendApiThunk(dispatch: AppDispatch) {
         try {
             const response = await axios.post(
-                'http://localhost:9000/api/moniter/',
+                `${config}/moniter/`,
                 {
                     ...data,
                     sendData

@@ -37,7 +37,7 @@ const config = {
 
     port: parseInt(process.env.PORT || '9000', 10),
 
-    clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+    clientUrl: process.env.CLIENT_URL || 'https://api-moniter-phi.vercel.app',
 
     postgres: {
         connectionString: databaseUrl,
@@ -56,7 +56,7 @@ const config = {
 
     cookie: {
         secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProduction,
-        sameSite: process.env.COOKIE_SAMESITE || 'strict',
+        sameSite: process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'strict'),
     },
 
     rateLimit: {
