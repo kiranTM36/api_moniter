@@ -202,4 +202,19 @@ const mergeTable = async(req , res) => {
     }
 } 
 
-export { createMoniter , getMoniteredAPI , getAPIByName  , getAPIBId , mergeTable};
+const user = async (req , res) => {
+    try {
+        const sql = "SELECT * FROM users"
+
+        const result = await postgresConnection.getPool().query(sql)
+
+        res.status(200).json({
+            message : "User",
+            data : result
+        })
+    } catch (error) {
+        
+    }
+} 
+
+export {user,  createMoniter , getMoniteredAPI , getAPIByName  , getAPIBId , mergeTable};
