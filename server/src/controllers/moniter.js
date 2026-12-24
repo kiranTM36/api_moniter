@@ -121,10 +121,7 @@ const createMoniter = async (req, res) => {
         await client.query('COMMIT');
 
         return res.status(201).json({
-            success: true,
-            message: 'API monitored successfully',
             data: {
-                ...result.rows[0],
                 statusCode: response?.status || null,
                 isSuccess,
                 responseTime: `${responseTime / 1000} sec`,
