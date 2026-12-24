@@ -2,8 +2,11 @@ import axios from 'axios';
 import postgresConnection from '../shared/postgresdb.js';
 
 const createMoniter = async (req, res) => {
+    const pool = postgresConnection.getPool();
+    const client = await pool.connect();
+
     try {
-        const { name, url, method , data} = req.body;
+        const { name, url, method, data } = req.body;
 
         if (!name || !url || !method) {
             return res.status(400).json({
@@ -28,24 +31,63 @@ const createMoniter = async (req, res) => {
         let response;
         let isSuccess = false;
         let errorMessage = null;
+        let responseData = null;
 
+        // Test API
         try {
             response = await axios({
                 method: apiMethod,
-                url: url , 
-                data : data
+                url: url,
+                data: data,
+                timeout: 10000,
+                headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'API-Monitor/1.0'
+    }
             });
 
             isSuccess = response.status >= 200 && response.status < 300;
+            responseData = response.data;
 
         } catch (error) {
-            errorMessage = error.message;
+
             response = error.response;
+
+            if (error.code === 'ECONNABORTED') {
+                errorMessage = 'Request timeout';
+            }
+            else if (response?.status === 403) {
+
+                const responseBody = response.data;
+
+                if (
+                    typeof responseBody === 'string' &&
+                    responseBody.includes('Just a moment')
+                ) {
+                    errorMessage = 'Request blocked by Cloudflare';
+                } else {
+                    errorMessage = 'Access forbidden';
+                }
+            }
+            else {
+                errorMessage = error.message;
+            }
+
+            // Avoid storing huge HTML error pages
+            responseData = response?.data || null;
+
+            if (typeof responseData === 'string' && responseData.length > 1000) {
+                responseData = responseData.substring(0, 1000);
+            }
         }
 
         const endTime = Date.now();
         const responseTime = endTime - startTime;
 
+        await client.query('BEGIN');
+
+        // Insert monitored API
         const sql = `
             INSERT INTO monitored_apis
             (user_id, name, url, method)
@@ -53,28 +95,34 @@ const createMoniter = async (req, res) => {
             RETURNING *
         `;
 
-        const result = await postgresConnection
-            .getPool()
-            .query(sql, [req.user.id, name, url, apiMethod]);
-        
-        const sql2 = `
-    INSERT INTO monitoring_results
-    (api_id, status_code, response_time , is_success, error_message)
-    VALUES ($1, $2, $3, $4, $5)
-    RETURNING *
-`;
+        const result = await client.query(sql, [
+            req.user.id,
+            name,
+            url,
+            apiMethod
+        ]);
 
-        const result2 = await postgresConnection
-    .getPool()
-    .query(sql2, [
-        result.rows[0].id,
-        response?.status || null,
-        responseTime,
-        isSuccess,
-        errorMessage
-    ]);
+        // Insert monitoring result
+        const sql2 = `
+            INSERT INTO monitoring_results
+            (api_id, status_code, response_time, is_success, error_message)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
+        `;
+
+        const result2 = await client.query(sql2, [
+            result.rows[0].id,
+            response?.status || null,
+            responseTime,
+            isSuccess,
+            errorMessage
+        ]);
+
+        await client.query('COMMIT');
 
         return res.status(201).json({
+            success: true,
+            message: 'API monitored successfully',
             data: {
                 ...result.rows[0],
                 statusCode: response?.status || null,
@@ -82,17 +130,23 @@ const createMoniter = async (req, res) => {
                 responseTime: `${responseTime / 1000} sec`,
                 checkedAt: new Date().toISOString(),
                 error: errorMessage,
-                response: response?.data || null
+                response: responseData
             }
         });
 
     } catch (error) {
-        console.error(error);
+
+        await client.query('ROLLBACK');
+
+        console.error('Monitor API Error:', error);
 
         return res.status(500).json({
             success: false,
             message: 'Internal server error'
         });
+
+    } finally {
+        client.release();
     }
 };
 
