@@ -16,9 +16,6 @@ const Moniter = () => {
         dispatch(getMonitoredAPI())
     } , [dispatch])
 
-    console.log(monitoredAPI);
-    
-
     const { jsonData } = useSelector((state:RootState) => state.moniter)
 
     const [data, setData] = useState({

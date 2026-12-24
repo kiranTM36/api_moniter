@@ -232,9 +232,7 @@ const googleLogin = async (req, res) => {
             }
         });
 
-    } catch (error) {
-        console.log(error);
-
+    } catch {
         return res.status(500).json({
             success: false,
             message: "Internal server error"

@@ -56,8 +56,6 @@ export function login(data: data) {
 
             if (response.status === 200) {
                 localStorage.setItem("API_token", response.data.token);
-                console.log(response.data.user);
-                
                 localStorage.setItem("API_User", JSON.stringify(response.data.user));
 
                 dispatch(setUser(response.data.user));
@@ -67,8 +65,7 @@ export function login(data: data) {
             }
 
             return false;
-        } catch (error) {
-            console.log(error);
+        } catch {
             return false;
         }
     };
@@ -85,8 +82,7 @@ export function signUp(data: data) {
             );
 
             return response.status === 201;
-        } catch (error) {
-            console.log(error);
+        } catch {
             return false;
         }
     };
@@ -128,8 +124,7 @@ export function googleLogin(data: googledata) {
             }
 
             return false;
-        } catch (error) {
-            console.log(error);
+        } catch {
             return false;
         }
     };
@@ -158,8 +153,7 @@ export function logOut() {
             localStorage.removeItem("API_token");
 
             return true;
-        } catch (error) {
-            console.log(error);
+        } catch {
             return false;
         }
     };

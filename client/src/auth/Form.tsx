@@ -28,7 +28,7 @@ interface props {
 const Form: React.FC<props> = ({ name, onEvent }) => {
     const dispatch = useDispatch<AppDispatch>()
     const navigate = useNavigate()
-    const { user, isAuthenticated, loginWithRedirect } = useAuth0()
+    const { user, isAuthenticated } = useAuth0()
 
     const [data, setData] = useState<data>({
         username: '',
@@ -36,14 +36,14 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
         password: ''
     })
 
-    const handleGoogleLogin = () => {
-        loginWithRedirect({
-            authorizationParams: {
-                connection: "google-oauth2",
-                scope: "openid profile email"
-            }
-        })
-    }
+    // const handleGoogleLogin = () => {
+    //     loginWithRedirect({
+    //         authorizationParams: {
+    //             connection: "google-oauth2",
+    //             scope: "openid profile email"
+    //         }
+    //     })
+    // }
 
    useEffect(() => {
     if (isAuthenticated && user) {
@@ -193,7 +193,7 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
 
                         </form>
 
-                        <div className="mt-6" onClick={handleGoogleLogin}>
+                        {/* <div className="mt-6" onClick={handleGoogleLogin}>
 
                             <button
                                 type="submit"
@@ -215,7 +215,7 @@ const Form: React.FC<props> = ({ name, onEvent }) => {
 
 
 
-                        </div>
+                        </div> */}
 
                         <div className="m-auto mt-6 w-fit text-sm text-gray-600 md:mt-8">
                             Don't have an account?

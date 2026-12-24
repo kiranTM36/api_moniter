@@ -57,6 +57,7 @@ const Collection = () => {
                         </tr>
                     </thead>
 
+
                     <tbody>
                     {collection.length === 0 ? (
                         <tr>

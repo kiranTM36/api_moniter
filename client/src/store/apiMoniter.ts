@@ -85,12 +85,11 @@ export function sendApi(data: apiData, sendData: unknown) {
             )
 
             if (response.status === 201) {
-                console.log(response.data)
                 dispatch(setJson(response.data))
             }
 
-        } catch (error) {
-            console.log(error)
+        } catch {
+            // Request failed
         }
     }
 }
@@ -111,12 +110,10 @@ export function getMonitoredAPI() {
                 }
             )
 
-            console.log("response", response.data)
-
             dispatch(setmonitoredAPI(response.data.data))
 
-        } catch (error) {
-            console.log(error)
+        } catch {
+            // Request failed
         }
     }
 }
@@ -141,8 +138,8 @@ export function getAPIByName(name: string) {
                 dispatch(setmonitoredAPI(response.data.data))
             }
 
-        } catch (error) {
-            console.log(error)
+        } catch {
+            // Request failed
         }
     }
 }
@@ -165,8 +162,8 @@ export function getUserAPI(name: string) {
 
             dispatch(setmonitoredAPI(response.data.result))
 
-        } catch (error) {
-            console.log(error)
+        } catch {
+            // Request failed
         }
     }
 }

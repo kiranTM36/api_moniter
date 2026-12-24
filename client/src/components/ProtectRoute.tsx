@@ -14,8 +14,6 @@ interface user {
 
 const ProtectRoute: React.FC<user> = ({ user }) => {
 
-  console.log(user);
-
   if (!user) {
     return <Navigate to="/login" replace />;
   }

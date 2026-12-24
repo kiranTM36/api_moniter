@@ -102,14 +102,6 @@ const getMoniteredAPI = async(req , res) => {
 
         const response = await postgresConnection.getPool().query(sql , [req.user.id])
 
-        if(response.rows.length === 0){
-            return res.status(404).json({
-                message : "Monitored API NOT FOUND",
-                success : false,
-                data : null
-            })
-        }
-
         res.status(200).json({
             message : "Monitored API",
             success : true,
@@ -132,8 +124,8 @@ const getAPIByName = async(req , res) =>{
             data : result.rows
         })
         
-    } catch (error) {
-        console.log(error);
+    } catch {
+        
     }
 }
 
@@ -165,8 +157,7 @@ const getAPIBId = async(req , res) => {
             data : result
         })
         
-    } catch (error) {
-        console.log(error);
+    } catch {
         
     }
 }
@@ -196,8 +187,7 @@ const mergeTable = async(req , res) => {
         res.status(200).json({
             result : result.rows
         })
-    } catch (error) {
-        console.log(error);
+    } catch {
         
     }
 } 
