@@ -35,17 +35,12 @@ const createMoniter = async (req, res) => {
 
         // Test API
         try {
-            response = await axios({
-                method: apiMethod,
-                url: url,
-                data: data,
-                timeout: 10000,
-                headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'User-Agent': 'API-Monitor/1.0'
-    }
-            });
+            response = await axios.request({
+    method: apiMethod,
+    url,
+    ...(apiMethod !== 'GET' && { data }),
+    timeout: 10000
+});
 
             isSuccess = response.status >= 200 && response.status < 300;
             responseData = response.data;
